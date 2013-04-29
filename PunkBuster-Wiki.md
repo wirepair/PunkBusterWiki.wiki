@@ -11,7 +11,7 @@ The initial PunkBuster installation is done by each individual game. PunkBuster 
 
 ##Components
 * [PnkBstrA.exe](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_PnkBstrA.exe) - Initial loader Windows Service, binds to port 44301 and waits for commands to install and start PnkBstrB.exe.
-* PnkBstrB.exe - Primary PunkBuster Windows Service, binds to port 45301 receives commands from pbcl.dll.
+* [PnkBstrB.exe](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_PnkBstrB.exe) - Primary PunkBuster Windows Service, binds to port 45301 receives commands from pbcl.dll.
 * pbcl.dll - Primary DLL loaded by game process.
 * pbag.dll - ???
 * pbsv.dll - PunkBuster Server/Service component.
