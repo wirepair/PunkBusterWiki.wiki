@@ -5,9 +5,12 @@ Unlike PnkBstrA, this service's primary purpose is for interacting with the Oper
 Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debugging tricks. Upon service start, it almost immediately jumps into the obfuscated code segment. Using call and write analysis it is possible to determine at least at a high level what the initialization routines do.
 
 Initial Calls:
+
 1. 0x416d13 - srand()
 2. 0x403a1e - unxor psapi.dll string
-3. 
+3. 004030D6 - unxor iphlpapi.dll string
+4. 004031B6 - unxor getadaptersinfo string
+5. 
 
 ## PnkBstrB Anti-Analysis Tricks
 
