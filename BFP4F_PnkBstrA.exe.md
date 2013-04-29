@@ -72,3 +72,17 @@ The number of bytes specified in the SizeOfImage of the pbcl.dll module is alloc
 The next parameter from the m command is read as the base address and the final parameter is read as the number of bytes to be read from the process. All of these parameters are made into arguments for a secondary call to ReadProcessMemory. If the data is correctly read, the contents are then written to %SYSTEMDIR%\PnkBstrB.xtr and it calls the functions from the ‘l’ command to load and verify the newly written file.
 
 While a rather risky approach to extracting the executable from a game installation, version 1033 was far worse in that it did not implement any of the protection features listed above. In fact it is possible to extract arbitrary data from memory from any process running on the local machine, including LSASS.exe. The only restriction is that a UDP packet be sent over the local interface and an attacker has the ability to read the contents of files of %SYSTEMDIR%, which all users can by default.
+
+## Logging
+Logs are output to C:\Windows\System32\LogFiles\PunkBustr\PnkBstrA.log.
+
+### Example Logs
+```
+[01.30.2013 03:19:49] PnkBstrA v1036 Service Started Successfully. This service is a component of the PunkBuster Anti-Cheat system. Visit http://www.evenbalance.com for more information.
+[01.30.2013 03:21:24] Attempting unload of pnkbstrb.
+[01.30.2013 04:00:53] PnkBstrA v1036 Service Started Successfully. This service is a component of the PunkBuster Anti-Cheat system. Visit http://www.evenbalance.com for more information.
+[02.02.2013 00:27:34] PnkBstrA v1036 Service Started Successfully. This service is a component of the PunkBuster Anti-Cheat system. Visit http://www.evenbalance.com for more information.
+[02.02.2013 00:29:49] ERROR: Failed to delete existing PnkBstrB service
+[02.02.2013 00:29:55] ERROR: Failed to delete existing PnkBstrB service
+```
+ 
