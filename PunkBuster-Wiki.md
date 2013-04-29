@@ -5,7 +5,7 @@ You can find a full list of versions and their respective games at [Even Balance
 
 # BFP4F PunkBuster
 ##Components
-* PnkBstrA.exe - Initial loader Windows Service, binds to port 44301 and waits for commands to install and start PnkBstrB.exe.
+* [PnkBstrA.exe](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_PnkBstrA.exe) - Initial loader Windows Service, binds to port 44301 and waits for commands to install and start PnkBstrB.exe.
 * PnkBstrB.exe - Primary PunkBuster Windows Service, binds to port 45301 receives commands from pbcl.dll.
 * pbcl.dll - Primary DLL loaded by game process.
 * pbag.dll - ???
