@@ -2,7 +2,12 @@
 Unlike PnkBstrA, this service's primary purpose is for interacting with the Operating System and the game which installed it. It is quite invasive as it runs as a SYSTEM level process and contains routines to scan the entire system's available memory. It also employs simple obfuscation techniques to hide strings and API function addresses from memory or static analysis tools. It also contains obfuscated code hidden in the .reloc section of the PnkBstrB.exe executable file.
 
 # PnkBstrB Service Details
-Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debugging tricks.
+Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debugging tricks. Upon service start, it almost immediately jumps into the obfuscated code segment. Using call and write analysis it is possible to determine at least at a high level what the initialization routines do.
+
+Initial Calls:
+1. 0x416d13 - srand()
+2. 0x403a1e - unxor psapi.dll string
+3. 
 
 ## PnkBstrB Anti-Analysis Tricks
 
