@@ -80,6 +80,14 @@ List of obfuscated function pointers:
 * .data:00428D5C     [EnumProcessModules](http://msdn.microsoft.com/en-us/library/windows/desktop/ms682631(v=vs.85\).aspx)
 * .data:00428D60     [GetModuleFileNameExA](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683198(v=vs.85\).aspx) - Only called from obfuscated code
 * .data:00428D64     [GetModuleFileNameExA](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683198(v=vs.85\).aspx)
+* .data:00428D68     [OpenProcessToken](http://msdn.microsoft.com/en-us/library/windows/desktop/aa379295(v=vs.85\).aspx)
+* .data:00428D6C     [LookupPrivilegeValueA](http://msdn.microsoft.com/en-us/library/windows/desktop/aa379180(v=vs.85\).aspx)
+* .data:00428D70     [AdjustTokenPrivileges](http://msdn.microsoft.com/en-us/library/windows/desktop/aa375202(v=vs.85\).aspx)
+* .data:00428D74     [ReadProcessMemory](http://msdn.microsoft.com/en-us/library/windows/desktop/ms680553(v=vs.85\).aspx)
+* .data:00428D78     [DeviceIoControl](http://msdn.microsoft.com/en-us/library/windows/desktop/aa363216(v=vs.85\).aspx)
+* .data:00428D7C     [CreateFile](http://msdn.microsoft.com/en-us/library/windows/desktop/aa363858(v=vs.85\).aspx)
+* .data:00428D80     [ZwGetContextThread](http://msdn.microsoft.com/en-us/library/windows/desktop/ms679362(v=vs.85\).aspx)
+* .data:00428D84     [GetAdaptersInfo](http://msdn.microsoft.com/en-us/library/windows/desktop/aa365917(v=vs.85\).aspx)
 
 
 ### Protocol Communication Encryption
