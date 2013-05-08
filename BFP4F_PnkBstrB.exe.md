@@ -69,17 +69,17 @@ A significant amount of 'sensitive' functions are dynamically resolved by using 
 ![CloseHandle xor Call](images/xor_func_ptr.png)
 
 List of obfuscated function pointers:
-* .data:00428D3C     [LoadLibrary](http://msdn.microsoft.com/en-us/library/windows/desktop/ms684175(v=vs.85).aspx)
-* .data:00428D40     [GetProcAddress](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683212(v=vs.85).aspx)
-* .data:00428D44     [Sleep](http://msdn.microsoft.com/en-us/library/windows/desktop/ms686298(v=vs.85).aspx)
-* .data:00428D48     [IsWow64Process](http://msdn.microsoft.com/en-us/library/windows/desktop/ms684139(v=vs.85).aspx) - Only called from obfuscated code
-* .data:00428D4C     [VirtualQueryEx](http://msdn.microsoft.com/en-us/library/windows/desktop/aa366907(v=vs.85).aspx)
-* .data:00428D50     [CloseHandle](http://msdn.microsoft.com/en-us/library/windows/desktop/ms724211(v=vs.85).aspx)
-* .data:00428D54     [OpenProcess](http://msdn.microsoft.com/en-us/library/windows/desktop/ms684320(v=vs.85).aspx)
-* .data:00428D58     [EnumProcesses](http://msdn.microsoft.com/en-us/library/windows/desktop/ms682629(v=vs.85).aspx)
-* .data:00428D5C     [EnumProcessModules](http://msdn.microsoft.com/en-us/library/windows/desktop/ms682631(v=vs.85).aspx)
-* .data:00428D60     [GetModuleFileNameExA](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683198(v=vs.85).aspx) - Only called from obfuscated code
-* .data:00428D64     [GetModuleFileNameExA](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683198(v=vs.85).aspx)
+* .data:00428D3C     [LoadLibrary](http://msdn.microsoft.com/en-us/library/windows/desktop/ms684175(v=vs.85\).aspx)
+* .data:00428D40     [GetProcAddress](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683212(v=vs.85\).aspx)
+* .data:00428D44     [Sleep](http://msdn.microsoft.com/en-us/library/windows/desktop/ms686298(v=vs.85\).aspx)
+* .data:00428D48     [IsWow64Process](http://msdn.microsoft.com/en-us/library/windows/desktop/ms684139(v=vs.85\).aspx) - Only called from obfuscated code
+* .data:00428D4C     [VirtualQueryEx](http://msdn.microsoft.com/en-us/library/windows/desktop/aa366907(v=vs.85\).aspx)
+* .data:00428D50     [CloseHandle](http://msdn.microsoft.com/en-us/library/windows/desktop/ms724211(v=vs.85\).aspx)
+* .data:00428D54     [OpenProcess](http://msdn.microsoft.com/en-us/library/windows/desktop/ms684320(v=vs.85\).aspx)
+* .data:00428D58     [EnumProcesses](http://msdn.microsoft.com/en-us/library/windows/desktop/ms682629(v=vs.85\).aspx)
+* .data:00428D5C     [EnumProcessModules](http://msdn.microsoft.com/en-us/library/windows/desktop/ms682631(v=vs.85\).aspx)
+* .data:00428D60     [GetModuleFileNameExA](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683198(v=vs.85\).aspx) - Only called from obfuscated code
+* .data:00428D64     [GetModuleFileNameExA](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683198(v=vs.85\).aspx)
 
 
 ### Protocol Communication Encryption
