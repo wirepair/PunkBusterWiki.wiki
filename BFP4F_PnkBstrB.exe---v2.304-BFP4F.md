@@ -54,7 +54,7 @@ Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debu
 42. Call .text:00415606 - which does inet_addr()
 43. Call .text:00415630 - which does bind()
 44. Call .text:0040112b - which sets ioctlsocket
-45. Call .text:00414101 - which sets registry keys for the service
+45. Call .text:00414101 - which sets registry keys for the service and generates the session key, or nonce for pbcl communications.
 
 Enter Loop which continuely calls:
 GetCurrentProcess, GetPriorityClass, GetCurrentThread, GetThreadPriority, .text:004120db (which returns 1)
@@ -140,7 +140,7 @@ List of obfuscated function pointers:
 * .data:0042E05C     [GetModuleInformation](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683201(v=vs.85\).aspx)
 
 ### Protocol Communication 
-When communications are first established between the pbcl.dll module and PnkBstrB an initial handshake value (which changes for each version) is passed from the client to the server. For v2.304 BFP4F the initial value is b1eaeda9. This value is sent along in the 'a' command. The server then responds with an IV or nonce value which both will use for encrypting transmissions. 
+When communications are first established between the pbcl.dll module and PnkBstrB an initial handshake value (which changes for each version) is passed from the client to the server. For v2.304 BFP4F the initial value is b1eaeda9. This value is sent along in the 'a' command. The server then responds with an IV or nonce value which both will use for encrypting transmissions. This nonce is generated from the routine found at .text:00414101 using [Mersenne Twister](http://en.wikipedia.org/wiki/Mersenne_twister) with GetTickCount() as the seed value.
 
 The client reads in this nonce value and puts it through the following equation: 
 ```c
@@ -150,7 +150,7 @@ DWORD response = 0x6EA383A * nonce - 0x270B0FC1;
 It will then respond to the server with the 'h' command requesting a hash from the server. Provided the client's response matches the above equation, it proceeds to generate a hash. For generating the hash, the following algorithm is used:
 ```c
 DWORD val = 0x24A7AC37 - 0x345A59E0 * *(_DWORD *)nonce;
-nonce_sk_op_result = 0x24A7AC37 - 0x345A59E0 * *(_DWORD *)rand_number_session_key;
+global_randop = 0x24A7AC37 - 0x345A59E0 * *(_DWORD *)rand_number_session_key;
 pb_strcpy_with_itoa(&buf, 200, 0xCBA5A620);
 pb_strcpy_with_itoa(&buf, 200, val);
 pb_strcpy_with_itoa(&buf, 200, 0x24A7AC37);
@@ -167,16 +167,63 @@ pb_sendto_buf(s, &buf, ...); // send the 'h' command response
 ```
 This results in a hash that looks something like: hFE36EB46A7E1251AB5E9F9511DDDE434.
 
-From this point forward, the 'e' command is used for the majority of communications. The 'e' command is in the following format: e<nonce> <encrypted_communications.
+From this point forward, the 'e' command is used for the majority of communications. The 'e' command is in the following format: e<nonce> <encrypted_communications>.
 
 TODO: Add commands
 
 #### Protocol Encryption
 Even Balance elected to create custom stream ciphers for encrypting its UDP based communications between the pbcl.dll and the pnkbstrb.exe service. Client to Server uses one algorithm, and Server to Client uses another. 
 
-
+Both are simple addition/subtraction operations which disregard overflows. All 'byte' variables shown in the below algorithms are INT8 (signed char) values. What is interesting is that the algorithm depends on the buffers size as it is xor'd with the initial key. Where they came up with this algorithm is beyond me, but it is crazy.
 
 #### Client To Server Encryption/Decryption Routine
 ```c
+rand_number_session_key = MT(GetTickCount());
+gRandop = 0x24A7AC37 - 0x345A59E0 * rand_number_session_key;
+iv_key = gRandop ^ (unsigned int)buf_len;
+key = iv_key;
+for (idx = 0; idx < buf_len; idx++)
+{
+	key = (key * 0x24cd) + 1;
+	sub_byte = LOBYTE(key >> 2);
+	sub_byte = (13 * sub_byte);
+	add_byte = LOBYTE(idx) + 0x43;
+	add_byte = (0xef * add_byte);
 
+	if (encrypt_decrypt_flag == ENCRYPT)
+	{
+		buf[idx] = buf[idx] - (add_byte - sub_byte);
+	}
+	else
+	{
+		buf[idx] = buf[idx] + (add_byte - sub_byte);
+	}
+}
+```
+
+#### Server To Client Encryption/Decryption Routine
+```c
+rand_number_session_key = MT(GetTickCount());
+gRandop = 0x24A7AC37 - 0x345A59E0 * rand_number_session_key;
+iv_key = gRandop ^ (unsigned int)buf_len;
+key = iv_key;
+
+for (idx = 0; idx < buf_len; idx++)
+{
+	key = (key * 0x24cd) + 1;
+	sub_byte = LOBYTE(key >> 2);
+	sub_byte = (13 * sub_byte);
+
+	add_byte = LOBYTE(idx);
+	add_byte = (0x11 * add_byte);
+	add_byte = sub_byte + add_byte;
+	if (encrypt_decrypt_flag == ENCRYPT)
+	{
+		buf[idx] = buf[idx] + (add_byte + 0x73);
+	}
+	else
+	{
+		buf[idx] = buf[idx] - (add_byte + 0x73);
+	}
+}
 ```
