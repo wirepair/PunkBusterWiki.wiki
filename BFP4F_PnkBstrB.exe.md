@@ -36,7 +36,12 @@ Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debu
 30. Call GetProcAddress(Sleep)
 31. Call LoadLibrary(ntdll.dll)
 32. Call GetProcAddress(NtGetContextThread)
-33. Call .text:00407826
+33. Call .text:00407826 - which adjusts its privilege level by setting:
+  1. SeDebugPrivilege
+  2. SeLoadDriverPrivilege
+  3. SeSecurityPrivilege
+  4. SeProfileSingleProcessPrivilege
+  5. SeSystemEnvironmentPrivilege
 34. Call .text:0041470D
 35. Call GetCurrentProcess
 36. Call IsWow64Process
