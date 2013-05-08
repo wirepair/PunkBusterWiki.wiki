@@ -57,11 +57,7 @@ Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debu
 45. Call .text:00414101 - which sets registry keys for the service
 
 Enter Loop which continuely calls:
-46. GetCurrentProcess
-47. GetPriorityClass
-48. GetCurrentThread
-49. GetThreadPriority
-50. .text:004120db - which returns 1
+GetCurrentProcess, GetPriorityClass, GetCurrentThread, GetThreadPriority, .text:004120db (which returns 1)
 
 It will continue to loop until a packet is received. If it does not receive any communications after a certain number of seconds elapse, it will exit.
 
@@ -143,4 +139,44 @@ List of obfuscated function pointers:
 * .data:00428D84     [GetAdaptersInfo](http://msdn.microsoft.com/en-us/library/windows/desktop/aa365917(v=vs.85\).aspx)
 * .data:0042E05C     [GetModuleInformation](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683201(v=vs.85\).aspx)
 
-### Protocol Communication Encryption
+### Protocol Communication 
+When communications are first established between the pbcl.dll module and PnkBstrB an initial handshake value (which changes for each version) is passed from the client to the server. For v2.304 BFP4F the initial value is b1eaeda9. This value is sent along in the 'a' command. The server then responds with an IV or nonce value which both will use for encrypting transmissions. 
+
+The client reads in this nonce value and puts it through the following equation: 
+```c
+DWORD response = 0x6EA383A * nonce - 0x270B0FC1;
+```
+
+It will then respond to the server with the 'h' command requesting a hash from the server. Provided the client's response matches the above equation, it proceeds to generate a hash. For generating the hash, the following algorithm is used:
+```c
+DWORD val = 0x24A7AC37 - 0x345A59E0 * *(_DWORD *)nonce;
+nonce_sk_op_result = 0x24A7AC37 - 0x345A59E0 * *(_DWORD *)rand_number_session_key;
+pb_strcpy_with_itoa(&buf, 200, 0xCBA5A620);
+pb_strcpy_with_itoa(&buf, 200, val);
+pb_strcpy_with_itoa(&buf, 200, 0x24A7AC37);
+pb_memcpy(&buf, 200, "BFP4F");
+pb_strcpy_with_itoa(&buf, 200, 0xA148F6AA);
+pb_strcpy_with_itoa(&buf, 200, rand_number_session_key);
+pb_strcpy_with_itoa(&buf, 200, 0x1989A54D);
+pb_strcpy_with_itoa(&buf, 200, 0xB1EAEDA9);
+pb_strcpy_with_itoa(&buf, 200, 0xD8F4F03F);
+return buf;
+...
+md5sum(&buf); // run md5sum on the generated buffer
+pb_sendto_buf(s, &buf, ...); // send the 'h' command response 
+```
+This results in a hash that looks something like: hFE36EB46A7E1251AB5E9F9511DDDE434.
+
+From this point forward, the 'e' command is used for the majority of communications. The 'e' command is in the following format: e<nonce> <encrypted_communications.
+
+TODO: Add commands
+
+#### Protocol Encryption
+Even Balance elected to create custom stream ciphers for encrypting its UDP based communications between the pbcl.dll and the pnkbstrb.exe service. Client to Server uses one algorithm, and Server to Client uses another. 
+
+
+
+#### Client To Server Encryption/Decryption Routine
+```c
+
+```
