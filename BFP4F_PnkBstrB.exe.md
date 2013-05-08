@@ -6,6 +6,7 @@ Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debu
 
 1. Call GetTickCount()
 2. Call srand()
+  1. This will be the function pointer xor key.
 3. Call SetServiceStatus()
 4. unxor the psapi.dll string
 5. Call LoadLibrary(psapi.dll)
@@ -42,11 +43,11 @@ Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debu
   3. SeSecurityPrivilege
   4. SeProfileSingleProcessPrivilege
   5. SeSystemEnvironmentPrivilege
-34. Call .text:0041470D
+34. Call .text:0041470D - This opens %SYSTEMPATH%\LogFiles\PunkBuster\PnkBstrB.log for writing.
 35. Call GetCurrentProcess
 36. Call IsWow64Process
-37. Call .text:00411F35 - which sets the service status to OK
-38. Call .text:0040A7A7 - which frees some values.
+37. Call .text:00411F35 - which is another 'ret' instruction to .data:0043F604 (this pushes a 'command' on the stack and jmps back into obfuscated code)
+38. Call .text:0040A7A7 - which sets the 'dwLastRecvTickCount' variable with the result of GetTickCount().
 39. Call .text:0040114E - which does WSAStartup
 40. Call .text:00415636 - which does setsockopt
 41. Call .text:00415600 - which does htons()
