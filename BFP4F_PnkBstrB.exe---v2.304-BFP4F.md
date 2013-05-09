@@ -207,16 +207,31 @@ From this point forward, the 'e' command is used for the majority of communicati
 | v        | Return the version information back to client as a string. | Client | Input: v<br>Output: 2304 | L        | Attempt to load the pnkbstrk.sys driver (x86 only!) | Client | Input: L ??? |
 
 The below table represents all minor commands, these are all encrypted and are a subset of the 'e' major command.
-| 'e' Minor Command | Description  | Sender | Example Command/Response  |
-| :------- |:-------------| :-----| :-----|
+
+| 'e' Sub-Commands | Description  | Sender | Example Command/Response  |
+| :------- |:-------------| :-----| :--------------------------------------------|
 | 1        | ??? | Client | ??? |
 | a        | Update PnkBstrA.exe | Client | ??? |
 | p        | ??? | Client | ??? |
 | q        | Another command sub-system | Client &amp; Server | ??? |
 | s        | Another command sub-system | Client | ??? |
+| u        | Unload PnkBstrB.exe (stops/uninstalls the service)| Client |  ??? |
+| l        | Load the pnkbstrk.sys driver and install it as a service | Client | Input: l&lt;pid?&gt;C:\%USER%\%APPDATA%\Local\PunkBuster\BFP4F\pb\PnkBstrK.sys |
 
-| u        | Unload PnkBstrB.exe (stops/uninstalls the service)|   Input: u<br>Output: l0 |
-| l        | Load the pnkbstrk.sys driver and install it as a service | Client | Input: l&lt;pid?&gt;C:\Users\donks\AppData\Local\PunkBuster\BFP4F\pb\PnkBstrK.sys |
+| 'q' Sub-Commands | Description  | Sender | Example Command/Response  |
+| :------- |:-------------| :-----| :--------------------------------------------|
+| c | ??? | Client | ??? |
+| qP | ??? | Client | ??? |
+| qM | ??? | Client | ??? |
+
+
+| 'p' Sub-Commands | Description  | Sender | Example Command/Response  |
+| :------- |:-------------| :-----| :--------------------------------------------|
+| ??? | ??? | Client | ??? |
+
+| 's' Sub-Commands | Description  | Sender | Example Command/Response  |
+| :------- |:-------------| :-----| :--------------------------------------------|
+| ??? | ??? | Client | ??? |
 
 
 #### Protocol Encryption
