@@ -142,14 +142,38 @@ List of obfuscated function pointers:
 * .data:0042E05C     [GetModuleInformation](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683201(v=vs.85\).aspx)
 
 ### Protocol Communication 
-When communications are first established between the pbcl.dll module and PnkBstrB an initial handshake value (which changes for each version) is passed from the client to the server. For v2.304 BFP4F the initial value is b1eaeda9. This value is sent along in the 'a' command. The server then responds with an IV or nonce value which both will use for encrypting transmissions. This nonce is generated from the routine found at .text:00414101 using [Mersenne Twister](http://en.wikipedia.org/wiki/Mersenne_twister) with GetTickCount() as the seed value.
+Similar to PnkBstrA.exe, all commands are null terminated strings. However, PnkBstrB.exe utilizes a session id and is appended to the command character prior to the command arguments. An example packet dump of some commands can be seen here (note the 'e' command is the decrypted result):
+```
+====client.0====
+61 62 31 65 61 65 64 61  39 00             ab1eaeda 9.
 
-The client reads in this nonce value and puts it through the following equation: 
+====server.0====
+61 65 37 65 65 64 38 61  38 00             ae7eed8a 8.
+
+====client.1====
+68 39 65 30 36 63 36 34  66 00             h9e06c64 f.
+
+====server.1====
+68 46 45 33 36 45 42 34  36 41 37 45 31 32 35 31 hFE36EB4 6A7E1251
+41 42 35 45 39 46 39 35  31 31 44 44 44 45 34 33 AB5E9F95 11DDDE43
+34 00                              4.
+
+====client.2====
+65 65 37 65 65 64 38 61  38 20 6C 36 30 30 20 43 ee7eed8a 8.l600.C
+3A 5C 55 73 65 72 73 5C  64 6F 6E 6B 73 5C 41 70 :\Users\ donks\Ap
+70 44 61 74 61 5C 4C 6F  63 61 6C 5C 50 75 6E 6B pData\Lo cal\Punk
+42 75 73 74 65 72 5C 42  46 50 34 46 5C 70 62 5C Buster\B FP4F\pb\
+50 6E 6B 42 73 74 72 4B  2E 73 79 73 00       PnkBstrK .sys.
+```
+
+When communications are first established between the pbcl.dll module and PnkBstrB an initial handshake value (which changes for each version) is passed from the client to the server. For v2.304 BFP4F the initial value is b1eaeda9. This value is sent along in the 'a' command. The server then responds with a session id / nonce value which both will use for encrypting transmissions. This nonce is generated from the routine found at .text:00414101 using [Mersenne Twister](http://en.wikipedia.org/wiki/Mersenne_twister) with GetTickCount() as the seed value.
+
+The client reads in this nonce value and runs it through the following equation: 
 ```c
 DWORD response = 0x6EA383A * nonce - 0x270B0FC1;
 ```
 
-The client will then respond to the server with the 'h' command, requesting a hash from the server. Provided the client's response matches the above equation, it proceeds to generate a hash. For generating the hash, the following algorithm is used:
+The client will then respond to the server with the 'h' command, requesting a hash from the server using the result from the above equation. Provided the client's response is valid, it proceeds to generate a hash. For generating the hash, the following algorithm is used:
 ```c
 DWORD val = 0x24A7AC37 - 0x345A59E0 * *(_DWORD *)nonce;
 global_randop = 0x24A7AC37 - 0x345A59E0 * *(_DWORD *)rand_number_session_key;
@@ -173,7 +197,27 @@ From this point forward, the 'e' command is used for the majority of communicati
 
 #### Commands
 
-TODO: Add command table
+| Major Command  | Description  | Sender | Example Command/Response  |
+| :------- |:-------------| :-----| :-----|
+| a        | Initial handshake | Client | Input: ab1eaeda9<br>Output: a&lt;session_id&gt; |
+| a        | Nonce Challenge | Server | Input: a&lt;session_id&gt;<br>Output: h&lt;response&gt; |
+| h        | Nonce response + request hash | Client | Input: h&lt;response&gt;<br>Output: h&lt;hash&gt; |
+| h        | Server generated hash response | Server | Input: h&lt;hash&gt;Output: e&lt;start comms&gt; |
+| e        | Generic command and response command, see sub-commands | Server &amp; Client | |
+| v        | Return the version information back to client as a string. | Client | Input: v<br>Output: 2304 | L        | Attempt to load the pnkbstrk.sys driver (x86 only!) | Client | Input: L ??? |
+
+The below table represents all minor commands, these are all encrypted and are a subset of the 'e' major command.
+| 'e' Minor Command | Description  | Sender | Example Command/Response  |
+| :------- |:-------------| :-----| :-----|
+| 1        | ??? | Client | ??? |
+| a        | Update PnkBstrA.exe | Client | ??? |
+| p        | ??? | Client | ??? |
+| q        | Another command sub-system | Client &amp; Server | ??? |
+| s        | Another command sub-system | Client | ??? |
+
+| u        | Unload PnkBstrB.exe (stops/uninstalls the service)|   Input: u<br>Output: l0 |
+| l        | Load the pnkbstrk.sys driver and install it as a service | Client | Input: l&lt;pid?&gt;C:\Users\donks\AppData\Local\PunkBuster\BFP4F\pb\PnkBstrK.sys |
+
 
 #### Protocol Encryption
 Even Balance elected to create custom stream ciphers for encrypting their UDP based communications between the pbcl.dll and the PnkBstrB.exe service. Client to Server uses one algorithm, and Server to Client uses another. 
