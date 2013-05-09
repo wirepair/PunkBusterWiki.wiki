@@ -2,7 +2,19 @@
 Unlike PnkBstrA, this service's primary purpose is for interacting with the Operating System and the game which installed it. It is quite invasive as it runs as a SYSTEM level process and contains routines to scan the entire system's available memory. It also employs simple obfuscation techniques to hide strings and API function addresses from memory or static analysis tools. It also contains obfuscated code hidden in the .reloc section of the PnkBstrB.exe executable file.
 
 # PnkBstrB Service Details
-Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debugging tricks. Upon service start, it almost immediately jumps into the obfuscated code segment. Using call and write monitoring it is possible to determine at least at a high level what the initialization routines do. Note that the obfuscated code 'calls' function by pushing the address of the function to call on to the stack and then uses the 'ret' instruction to transfer execution flow to it.
+Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debugging tricks. Upon service start, it almost immediately jumps into the obfuscated code segment. Using call and write monitoring it is possible to determine at least at a high level what the initialization routines do. 
+
+## PnkBstrB Anti-Analysis Tricks
+
+### Code Obfuscation
+It is unknown if Even Balance implemented their own code obfuscation. Most 'sensitive' operations of PnkBstrB are done with in this segment of code. It is located in the .reloc section of the executable. It appears to have a custom command system where prior to calling into the obfuscated code, a specific value is pushed and then a jmp is executed. 
+
+![Obfuscated Commands](images/obfusc_jmp_commands.png)
+
+#### Initial instructions
+While the obfuscated code has not been fully analyzed, a method of logging writes and calls was used instead. This gives us enough information to understand what actions are being taken by the obfuscated blocks without fully understanding them. The [Ninko](https://github.com/wirepair/Ninko) PIN tool was developed to watch for any writes to the data section, as well as any calls that are made from within the obfuscated code range, located between (0x0042E330-0x00443E78) to the outside, non-obfuscated code. 
+
+Note that the obfuscated code 'calls' functions by pushing the address of the function to call on to the stack and then uses the 'ret' instruction to transfer execution flow.
 
 1. Call GetTickCount()
 2. Call srand()
@@ -59,17 +71,7 @@ Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debu
 Enter Loop which continuely calls:
 GetCurrentProcess, GetPriorityClass, GetCurrentThread, GetThreadPriority, .text:004120db (which returns 1)
 
-It will continue to loop until a packet is received. If it does not receive any communications after a certain number of seconds elapse, it will exit.
-
-## PnkBstrB Anti-Analysis Tricks
-
-### Code Obfuscation
-It is unknown if Even Balance implemented their own code obfuscation. Most 'sensitive' operations of PnkBstrB are done with in this segment of code. It is located in the .reloc section of the executable. It appears to have a custom command system where prior to calling into the obfuscated code, a specific value is pushed and then a jmp is executed. 
-![Obfuscated Commands](images/obfusc_jmp_commands.png)
-
-#### Initial instructions
-While the obfuscated code has not been fully analyzed, a quicker method of identifying and logging writes, and calls was used. This gives us enough information to understand what actions are being taken to the binary without fully understanding the code itself. A PIN tool was developed to watch for any writes to the data section, as well as any calls that are made from within the obfuscated code range, located between (0x0042E330-0x00443E78). Please see the MemWatcher repo TODO: ADD MEMWATCHER REPO END TODO: for this tool.
-
+It will continue to loop until a packet is received. If it does not receive any communications after a certain number of seconds elapse, it will delete the service and exit.
 
 ### String Obfuscation
 Strings in PnkBstrB are encoded by using an xor key made up of five bytes. Each byte of this key is (seemingly?) randomly chosen for each string. The bytes for version 1036 can be found at: 00423044-00423048.
@@ -147,7 +149,7 @@ The client reads in this nonce value and puts it through the following equation:
 DWORD response = 0x6EA383A * nonce - 0x270B0FC1;
 ```
 
-It will then respond to the server with the 'h' command requesting a hash from the server. Provided the client's response matches the above equation, it proceeds to generate a hash. For generating the hash, the following algorithm is used:
+The client will then respond to the server with the 'h' command, requesting a hash from the server. Provided the client's response matches the above equation, it proceeds to generate a hash. For generating the hash, the following algorithm is used:
 ```c
 DWORD val = 0x24A7AC37 - 0x345A59E0 * *(_DWORD *)nonce;
 global_randop = 0x24A7AC37 - 0x345A59E0 * *(_DWORD *)rand_number_session_key;
@@ -167,14 +169,16 @@ pb_sendto_buf(s, &buf, ...); // send the 'h' command response
 ```
 This results in a hash that looks something like: hFE36EB46A7E1251AB5E9F9511DDDE434.
 
-From this point forward, the 'e' command is used for the majority of communications. The 'e' command is in the following format: e<nonce> <encrypted_communications>.
+From this point forward, the 'e' command is used for the majority of communications. The 'e' command is in the following format: e&lt;nonce&gt; &lt;encrypted_communications&gt;.
 
-TODO: Add commands
+#### Commands
+
+TODO: Add command table
 
 #### Protocol Encryption
-Even Balance elected to create custom stream ciphers for encrypting its UDP based communications between the pbcl.dll and the pnkbstrb.exe service. Client to Server uses one algorithm, and Server to Client uses another. 
+Even Balance elected to create custom stream ciphers for encrypting their UDP based communications between the pbcl.dll and the PnkBstrB.exe service. Client to Server uses one algorithm, and Server to Client uses another. 
 
-Both are simple addition/subtraction operations which disregard overflows. All 'byte' variables shown in the below algorithms are INT8 (signed char) values. What is interesting is that the algorithm depends on the buffers size as it is xor'd with the initial key. Where they came up with this algorithm is beyond me, but it is crazy.
+Both are simple addition/subtraction operations which disregard overflows. All 'byte' variables shown in the below algorithms are INT8 (signed char) values. What is interesting is that the algorithm depends on the buffers size as it is xor'd with the initial key. Where they came up with this algorithm is beyond me, it is crazy.
 
 #### Client To Server Encryption/Decryption Routine
 ```c
