@@ -2,7 +2,7 @@
 Unlike PnkBstrA, this service's primary purpose is for interacting with the Operating System and the game which installed it. It is quite invasive as it runs as a SYSTEM level process and contains routines to scan the entire system's available memory. It also employs simple obfuscation techniques to hide strings and API function addresses from memory or static analysis tools. It also contains obfuscated code hidden in the .reloc section of the PnkBstrB.exe executable file.
 
 # PnkBstrB Service Details
-Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debugging tricks. Upon service start, it almost immediately jumps into the obfuscated code segment. Using call and write monitoring it is possible to determine at least at a high level what the initialization routines do. 
+Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debugging tricks. Upon service start, it almost immediately jumps into the obfuscated code segment. PnkBstrB starts a binds a UDP socket on port 45301 and waits for commands from the client. If it does not receive commands within a limited time frame, it will exit. This UDP socket is the primary method of communication between the OS and the game client. If the system is not 64 bit, it will load and additional PnkBstrK.sys driver, setup a named pipe for communications and pass certain messages from the game client to the driver via IOCTLs. 
 
 ## PnkBstrB Anti-Analysis Tricks
 
