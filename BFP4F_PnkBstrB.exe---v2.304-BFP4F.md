@@ -220,9 +220,28 @@ The below table represents all minor commands, these are all encrypted and are a
 
 | 'q' Sub-Commands | Description  | Sender | Example Command/Response  |
 | :------- |:-------------| :-----| :--------------------------------------------|
-| c | ??? | Client | ??? |
+| c | Sends a list of memory addresses. | Client | Input: qc4&lt;X&gt; &lt;game pid_base16?&gt; 599605bc 1f1340e7 45b06266 3e570e22 226f3db1 227a9658 6780 |
+| h | Get a custom md5 hash of physical drives and adapter mac addresses | Client | Input: qc<br>Output: hsaXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX taXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX mXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX |
 | qP | ??? | Client | ??? |
 | qM | ??? | Client | ??? |
+
+#####qc
+Given the request of:
+qc4&lt;X&gt; &lt;game pid_base16?&gt; 599605bc 1f1340e7 45b06266 3e570e22 226f3db1 227a9658 6780
+
+* 599605bc = ???
+* 1f1340e7 = 1F1340E7  0B980C90  .˜ (easyweb?))) 0B980C90 = (shader info?)
+* 45b06266 = 45B06266  00000000  ..
+* 3e570e22 = 3E570E22  36CE36CE  㛎㛎 (???)
+* 226f3db1 = pbcl.dll .data section (initially null)
+* 227a9658 = &lt;p&gt; ... &lt;/p&gt; suspected hack signatures
+
+#####qh
+The qh command is used for grabbing the hard drive device ids and network interface mac addresses. Depending on the type of drive, various identifiers will be prepended to the hash values.
+* t - ???
+* s - ???
+* a - Seems to occur when it is not possible to get the ID. Reproducable by running PnkBstrB.exe in VMWare. Interestingly, it will return an empty hash of: hsa000000000000000000000000000000 and ta000000000000000000000000000000
+
 
 
 | 'p' Sub-Commands | Description  | Sender | Example Command/Response  |
