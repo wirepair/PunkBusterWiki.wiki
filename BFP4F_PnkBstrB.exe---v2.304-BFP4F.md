@@ -200,7 +200,7 @@ Even Balance elected to create custom stream ciphers for encrypting their UDP ba
 
 Both are simple addition/subtraction operations which disregard overflows. All 'byte' variables shown in the below algorithms are INT8 (signed char) values. What is interesting is that the algorithm depends on the buffers size as it is xor'd with the initial key. Where they came up with this algorithm is beyond me, it is crazy.
 
-#### Client To Server Encryption/Decryption Routine
+#### Client To Server Encryption/Decryption Routine (in C)
 ```c
 rand_number_session_key = MT(GetTickCount());
 gRandop = 0x24A7AC37 - 0x345A59E0 * rand_number_session_key;
@@ -225,7 +225,7 @@ for (idx = 0; idx < buf_len; idx++)
 }
 ```
 
-#### Server To Client Encryption/Decryption Routine
+#### Server To Client Encryption/Decryption Routine (in C)
 ```c
 rand_number_session_key = MT(GetTickCount());
 gRandop = 0x24A7AC37 - 0x345A59E0 * rand_number_session_key;
@@ -252,6 +252,25 @@ for (idx = 0; idx < buf_len; idx++)
 }
 ```
 
+#### Sub-Crypt Routine (in C#)
+This routine is used for encoding and decoding various s sub commands (and possibly others). That's right, PunkBuster encapsulates commands in two different encryption algorithms. The key is retrieved by the client by calling the 'sc' command. The response is a DWORD value that needs to be added to the length of the data to be encoded/decoded.
+```C#
+        protected UInt32 sub_key = ...sc command response dword...
+        public byte[] sub_crypt(byte[] input, int length)
+        {
+            int idx = 0;
+            int i = 0;
+            byte new_val;
+            for (i = (int)sub_key + length; idx < length; ++idx)
+            {
+                i = 0x24CD * i + 1;
+                new_val = input[idx];
+                new_val += (byte)(i >> 2);
+                input[idx] = new_val;
+            }
+            return input;
+        }
+```
 ### Commands
 
 | Major Command  | Description  | Sender | Example Command/Response  |
@@ -313,15 +332,34 @@ Note that all s sub-commands that contain an '?' utilize yet another cipher. Any
 
 | 's' Sub-Commands | Description  | Sender | Example Command/Response  |
 | :------- |:-------------| :-----| :--------------------------------------------|
-| sc | Returns yet another encryption key to caller used in decrypting additional data | Client | Input: sc<br>Output: z &lt;rand dword&gt; |
-| s?v | Returns various information about PnkBstrB and what it currently knows about, note this data is encrypted using an additional algorithm | Client | Input: sv<br>Output: v ac4 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0 |  
-| s?p | ???? | Client | |
-| s?m | ???? | Client | |
-| s?b | ???? | Client | |
-| s?n | ???? | Client | |
-| s?e | ???? | Client | |
-| s?c | ???? | Client | |
-| s?f | ???? | Client | |
-| s?a | ???? | Client | |
-| s?s | ???? | Client | |
-| s?d | ???? | Client | |
+| c | Returns yet another encryption key to caller used in decrypting additional data | Client | Input: sc<br>Output: z &lt;rand dword&gt; |
+| ?v | Returns various information about PnkBstrB and what it currently knows about, note this data is encrypted using an additional algorithm | Client | Input: sv<br>Output: v ac4 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0 |  
+| ?p | ???? | Client | |
+| ?m | ???? | Client | |
+| ?b | ???? | Client | |
+| ?n | ???? | Client | |
+| ?e | ???? | Client | |
+| ?c | ???? | Client | |
+| ?f | ???? | Client | |
+| ?a | ???? | Client | |
+| ?s | ???? | Client | |
+| ?d | ???? | Client | |
+
+#####sc command
+This command is used to extract another key value from PnkBstrB. This key is used for encoding/decoding requests and responses for the s command (and possibly others). See Sub-Crypt Routine (in C#) for more details.
+
+#####sv command
+This command is used to gather information about the current running PnkBstrB service and various properties and values. Example response:<br>
+v 1590 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0
+* v - the start of the response data
+* 1590 - PnkBstr pid
+* 6 - VersionInformation.dwMajorVersion
+* 2 - VersionInformation.dwMinorVersion
+* 2 - VersionInformation.dwPlatformId
+* BFP4F - The game that is PnkBstrB is servicing
+* 2304 - The version of PnkBstrB running
+* gamepid=0x&lt;pid&gt; - The pid of the game. This is usually given to the PnkBstrB service from the client using various commands
+* 0 - Value of dword_428DA8 TODO: Figure out what this value is
+* 0 - Value of dword_428D00 TODO: Figure out what this value is
+* 0 - Value of dword_428D04 TODO: Figure out what this value is
+
