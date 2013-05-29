@@ -314,7 +314,7 @@ Note that all s sub-commands that contain an '?' utilize yet another cipher. Any
 | 's' Sub-Commands | Description  | Sender | Example Command/Response  |
 | :------- |:-------------| :-----| :--------------------------------------------|
 | sc | Returns yet another encryption key to caller used in decrypting additional data | Client | Input: sc<br>Output: z &lt;rand dword&gt; |
-| s?&lt;encrypted&gt;v&lt;/encrypted&gt; | Returns various information about PnkBstrB and what it currently knows about, note this data is encrypted using an additional algorithm | Client | Input: sv<br>Output: v ac4 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0 |  
+| s?v | Returns various information about PnkBstrB and what it currently knows about, note this data is encrypted using an additional algorithm | Client | Input: sv<br>Output: v ac4 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0 |  
 | s?p | ???? | Client | |
 | s?m | ???? | Client | |
 | s?b | ???? | Client | |
