@@ -315,13 +315,13 @@ Note that all s sub-commands that contain an '?' utilize yet another cipher. Any
 | :------- |:-------------| :-----| :--------------------------------------------|
 | sc | Returns yet another encryption key to caller used in decrypting additional data | Client | Input: sc<br>Output: z &lt;rand dword&gt; |
 | s?&lt;encrypted&gt;v&lt;/encrypted&gt; | Returns various information about PnkBstrB and what it currently knows about, note this data is encrypted using an additional algorithm | Client | Input: sv<br>Output: v ac4 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0 |  
-| s?&lt;encrypted&gt;p&lt;/encrypted&gt; | | | |
-| s?&lt;encrypted&gt;m&lt;/encrypted&gt; | | | |
-| s?&lt;encrypted&gt;b&lt;/encrypted&gt; | | | |
-| s?&lt;encrypted&gt;n&lt;/encrypted&gt; | | | |
-| s?&lt;encrypted&gt;e&lt;/encrypted&gt; | | | |
-| s?&lt;encrypted&gt;c&lt;/encrypted&gt; | | | |
-| s?&lt;encrypted&gt;f&lt;/encrypted&gt; | | | |
-| s?&lt;encrypted&gt;a&lt;/encrypted&gt; | | | |
-| s?&lt;encrypted&gt;s&lt;/encrypted&gt; | | | |
-| s?&lt;encrypted&gt;d&lt;/encrypted&gt; | | | |
+| s?p | ???? | Client | |
+| s?m | ???? | Client | |
+| s?b | ???? | Client | |
+| s?n | ???? | Client | |
+| s?e | ???? | Client | |
+| s?c | ???? | Client | |
+| s?f | ???? | Client | |
+| s?a | ???? | Client | |
+| s?s | ???? | Client | |
+| s?d | ???? | Client | |
