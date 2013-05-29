@@ -195,68 +195,6 @@ This results in a hash that looks something like: hFE36EB46A7E1251AB5E9F9511DDDE
 
 From this point forward, the 'e' command is used for the majority of communications. The 'e' command is in the following format: e&lt;nonce&gt; &lt;encrypted_communications&gt;.
 
-### Commands
-
-| Major Command  | Description  | Sender | Example Command/Response  |
-| :------- |:-------------| :-----| :-----|
-| a        | Initial handshake | Client | Input: ab1eaeda9<br>Output: a&lt;session_id&gt; |
-| a        | Nonce Challenge | Server | Input: a&lt;session_id&gt;<br>Output: h&lt;response&gt; |
-| h        | Nonce response + request hash | Client | Input: h&lt;response&gt;<br>Output: h&lt;hash&gt; |
-| h        | Server generated hash response | Server | Input: h&lt;hash&gt;Output: e&lt;start comms&gt; |
-| e        | Generic command and response command, see sub-commands | Server &amp; Client | |
-| v        | Return the version information back to client as a string. | Client | Input: v<br>Output: 2304 | L        | Attempt to load the pnkbstrk.sys driver (x86 only!) | Client | Input: L ??? |
-
-The below table represents all minor commands, these are all encrypted and are a subset of the 'e' major command.
-
-#### e sub-commands
-| 'e' Sub-Commands | Description  | Sender | Example Command/Response  |
-| :------- |:-------------| :-----| :--------------------------------------------|
-| 1        | ??? | Client | ??? |
-| a        | Update PnkBstrA.exe | Client | ??? |
-| p        | ??? | Client | ??? |
-| q        | Another command sub-system | Client &amp; Server | ??? |
-| s        | Another command sub-system | Client | ??? |
-| u        | Unload PnkBstrB.exe (stops/uninstalls the service)| Client |  ??? |
-| l        | Load the pnkbstrk.sys driver and install it as a service | Client | Input: l&lt;pid_base10&gt;C:\%USER%\%APPDATA%\Local\PunkBuster\BFP4F\pb\PnkBstrK.sys |
-
-####q sub-commands
-| 'q' Sub-Commands | Description  | Sender | Example Command/Response  |
-| :------- |:-------------| :-----| :--------------------------------------------|
-| c | Sends a list of memory addresses. | Client | Input: qc4&lt;X&gt; &lt;game pid_base16&gt; 599605bc 1f1340e7 45b06266 3e570e22 226f3db1 227a9658 6780 |
-| h | Get a custom md5 hash of physical drives and adapter mac addresses | Client | Input: qc<br>Output: hsaXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX taXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX mXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX |
-| qP | ??? | Client | ??? |
-| qM | ??? | Client | ??? |
-
-#####qc
-Given the request of:
-qc4&lt;X&gt; &lt;game pid_base16&gt; 599605bc 1f1340e7 45b06266 3e570e22 226f3db1 227a9658 6780
-
-* 599605bc = ???
-* 1f1340e7 = 1F1340E7  0B980C90  .˜ (easyweb?))) 0B980C90 = (shader info?)
-* 45b06266 = 45B06266  00000000  ..
-* 3e570e22 = 3E570E22  36CE36CE  㛎㛎 (???)
-* 226f3db1 = pbcl.dll .data section (initially null)
-* 227a9658 = &lt;p&gt; ... &lt;/p&gt; suspected hack signatures
-
-#####qh
-The qh command is used for grabbing the hard drive device ids and network interface mac addresses. Depending on the type of drive, various identifiers will be prepended to the hash values.
-* t - ???
-* s - ???
-* a - Seems to occur when it is not possible to get the ID. Reproducible by running PnkBstrB.exe in VMWare. Interestingly, it will return an empty hash of: hsa000000000000000000000000000000 and ta000000000000000000000000000000
-
-TODO: Explain modification of md5 hashing algorithm to use a modifier.
-
-####p sub-commands
-| 'p' Sub-Commands | Description  | Sender | Example Command/Response  |
-| :------- |:-------------| :-----| :--------------------------------------------|
-| ??? | ??? | Client | ??? |
-
-####s sub-commands
-| 's' Sub-Commands | Description  | Sender | Example Command/Response  |
-| :------- |:-------------| :-----| :--------------------------------------------|
-| ??? | ??? | Client | ??? |
-
-
 #### Protocol Encryption
 Even Balance elected to create custom stream ciphers for encrypting their UDP based communications between the pbcl.dll and the PnkBstrB.exe service. Client to Server uses one algorithm, and Server to Client uses another. 
 
@@ -313,3 +251,77 @@ for (idx = 0; idx < buf_len; idx++)
 	}
 }
 ```
+
+### Commands
+
+| Major Command  | Description  | Sender | Example Command/Response  |
+| :------- |:-------------| :-----| :-----|
+| a        | Initial handshake | Client | Input: ab1eaeda9<br>Output: a&lt;session_id&gt; |
+| a        | Nonce Challenge | Server | Input: a&lt;session_id&gt;<br>Output: h&lt;response&gt; |
+| h        | Nonce response + request hash | Client | Input: h&lt;response&gt;<br>Output: h&lt;hash&gt; |
+| h        | Server generated hash response | Server | Input: h&lt;hash&gt;Output: e&lt;start comms&gt; |
+| e        | Generic command and response command, see sub-commands | Server &amp; Client | |
+| v        | Return the version information back to client as a string. | Client | Input: v<br>Output: 2304 | L        | Attempt to load the pnkbstrk.sys driver (x86 only!) | Client | Input: L ??? |
+
+The below table represents all minor commands, these are all encrypted and are a subset of the 'e' major command.
+
+#### e sub-commands
+| 'e' Sub-Commands | Description  | Sender | Example Command/Response  |
+| :------- |:-------------| :-----| :--------------------------------------------|
+| 1        | ??? | Client | ??? |
+| a        | Update PnkBstrA.exe | Client | ??? |
+| p        | ??? | Client | ??? |
+| q        | Another command sub-system | Client &amp; Server | ??? |
+| s        | Another command sub-system | Client | ??? |
+| u        | Unload PnkBstrB.exe (stops/uninstalls the service)| Client |  ??? |
+| l        | Load the pnkbstrk.sys driver and install it as a service | Client | Input: l&lt;pid_base10&gt;C:\%USER%\%APPDATA%\Local\PunkBuster\BFP4F\pb\PnkBstrK.sys |
+
+####q sub-commands
+| 'q' Sub-Commands | Description  | Sender | Example Command/Response  |
+| :------- |:-------------| :-----| :--------------------------------------------|
+| c | Sends a list of memory addresses. | Client | Input: qc4&lt;X&gt; &lt;game pid_base16&gt; 599605bc 1f1340e7 45b06266 3e570e22 226f3db1 227a9658 6780 |
+| h | Get a custom md5 hash of physical drives and adapter mac addresses | Client | Input: qh<br>Output: hsaXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX taXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX mXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX |
+| qP | ??? | Client | ??? |
+| qM | ??? | Client | ??? |
+
+#####qc
+Given the request of:
+qc4&lt;X&gt; &lt;game pid_base16&gt; 599605bc 1f1340e7 45b06266 3e570e22 226f3db1 227a9658 6780
+
+* 599605bc = ???
+* 1f1340e7 = 1F1340E7  0B980C90  .˜ (easyweb?))) 0B980C90 = (shader info?)
+* 45b06266 = 45B06266  00000000  ..
+* 3e570e22 = 3E570E22  36CE36CE  㛎㛎 (???)
+* 226f3db1 = pbcl.dll .data section (initially null)
+* 227a9658 = &lt;p&gt; ... &lt;/p&gt; suspected hack signatures
+
+#####qh
+The qh command is used for grabbing the hard drive device ids and network interface mac addresses. Depending on the type of drive, various identifiers will be prepended to the hash values.
+* t - ???
+* s - ???
+* a - Seems to occur when it is not possible to get the ID. Reproducible by running PnkBstrB.exe in VMWare. Interestingly, it will return an empty hash of: hsa000000000000000000000000000000 and ta000000000000000000000000000000
+
+TODO: Explain modification of md5 hashing algorithm to use a modifier.
+
+####p sub-commands
+| 'p' Sub-Commands | Description  | Sender | Example Command/Response  |
+| :------- |:-------------| :-----| :--------------------------------------------|
+| ??? | ??? | Client | ??? |
+
+####s sub-commands
+Note that all s sub-commands that contain an '?' utilize yet another cipher. Any data after the ? is to be encrypted with the 'sub-crypt' cipher detailed here TODO PUT HERE.
+
+| 's' Sub-Commands | Description  | Sender | Example Command/Response  |
+| :------- |:-------------| :-----| :--------------------------------------------|
+| sc | Returns yet another encryption key to caller used in decrypting additional data | Client | Input: sc<br>Output: z &lt;rand dword&gt; |
+| s?&lt;encrypted&gt;v&lt;/encrypted&gt; | Returns various information about PnkBstrB and what it currently knows about, note this data is encrypted using an additional algorithm | Client | Input: sv<br>Output: v ac4 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0 |  
+| s?&lt;encrypted&gt;p&lt;/encrypted&gt; | | | |
+| s?&lt;encrypted&gt;m&lt;/encrypted&gt; | | | |
+| s?&lt;encrypted&gt;b&lt;/encrypted&gt; | | | |
+| s?&lt;encrypted&gt;n&lt;/encrypted&gt; | | | |
+| s?&lt;encrypted&gt;e&lt;/encrypted&gt; | | | |
+| s?&lt;encrypted&gt;c&lt;/encrypted&gt; | | | |
+| s?&lt;encrypted&gt;f&lt;/encrypted&gt; | | | |
+| s?&lt;encrypted&gt;a&lt;/encrypted&gt; | | | |
+| s?&lt;encrypted&gt;s&lt;/encrypted&gt; | | | |
+| s?&lt;encrypted&gt;d&lt;/encrypted&gt; | | | |
