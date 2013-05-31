@@ -278,7 +278,7 @@ This routine is used for encoding and decoding various s sub commands (and possi
 | a        | Initial handshake | Client | Input: ab1eaeda9<br>Output: a&lt;session_id&gt; |
 | a        | Nonce Challenge | Server | Input: a&lt;session_id&gt;<br>Output: h&lt;response&gt; |
 | h        | Nonce response + request hash | Client | Input: h&lt;response&gt;<br>Output: h&lt;hash&gt; |
-| h        | Server generated hash response | Server | Input: h&lt;hash&gt;Output: e&lt;start comms&gt; |
+| h        | Server generated hash response | Server | Input: h&lt;hash&gt;<br>Output: e&lt;start comms&gt; |
 | e        | Generic command and response command, see sub-commands | Server &amp; Client | |
 | v        | Return the version information back to client as a string. | Client | Input: v<br>Output: 2304 | L        | Attempt to load the pnkbstrk.sys driver (x86 only!) | Client | Input: L ??? |
 
@@ -333,9 +333,9 @@ Note that all s sub-commands that contain an '?' utilize yet another cipher. Any
 | 's' Sub-Commands | Description  | Sender | Example Command/Response  |
 | :------- |:-------------| :-----| :--------------------------------------------|
 | c | Returns yet another encryption key to caller used in decrypting additional data | Client | Input: sc<br>Output: z &lt;rand dword&gt; |
-| ?v | Returns various information about PnkBstrB and what it currently knows about, note this data is encrypted using an additional algorithm | Client | Input: sv<br>Output: v ac4 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0 |  
-| ?p | ???? | Client | |
-| ?m | ???? | Client | |
+| ?v | Returns various information about PnkBstrB and what it currently knows about | Client | Input: s?v<br>Output: v ac4 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0 |  
+| ?p | First request returns total number of processes, subsequent requests return pid, size of image and module name | Client | Input:s?p<br>Output: p pids=136 |
+| ?m | First request returns total number of modules for game process, subsequent requests return module base, size, and path | Client | Input:s?m<br>Output: m 23Modules for pid 0xfd8 0 |
 | ?b | ???? | Client | |
 | ?n | ???? | Client | |
 | ?e | ???? | Client | |
@@ -367,13 +367,26 @@ v 1590 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0
 The sp command is used for gaining the entire system's list of current running PIDs. The first command is used to get the number of processes. Subsequent requests will force PnkBstrB to return various information about the process, such as the executable name, size of the image and the pid.
 
 Request 1:<br>
-Input: sp<br>
+Input: s?p<br>
 Output: p pids=136<br>
 <br>
 Request 2:<br>
-Input: sp<br>
+Input: s?p<br>
 Output: p 9. pid=0x34c 63000 C:\Program Files (x86)\NVIDIA Corporation\3D Vision\nvSCPAPISvr.exe
 
 If for some reason it can not get module information the result of a GetLastError value is used instead:
 Output: p 10. pid=0x378 12b 299<br>
 LastErrorValue: (Win32) 0x12b (299) - Only part of a ReadProcessMemory or WriteProcessMemory request was completed.
+
+#####sm command
+The sm command is used by PunkBuster to enumerate all of the loaded modules in the provided pid. If the first request does not contain a pid, it uses the value of the game pid that came from the qc command or the load command. Subsequent requests will return the module number, base address, size of the module and the module path.
+<br>
+Request 1:<br>
+Input: s?m<br>
+Output: m 23Modules for pid 0xfd8 0 <br>
+Note this pid came from a previous qc command. The 0 after the pid is the result of GetLastError (if one occurred it should be non-zero)<br>
+<br>
+Request 2:<br>
+Input: s?m<br>
+Output: m 0. base=0x800000 size=0x1b000 c:\tools\FakeBFP4F.exe <br>
+<br>
