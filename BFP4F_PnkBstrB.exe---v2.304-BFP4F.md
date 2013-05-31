@@ -375,5 +375,5 @@ Input: sp<br>
 Output: p 9. pid=0x34c 63000 C:\Program Files (x86)\NVIDIA Corporation\3D Vision\nvSCPAPISvr.exe
 
 If for some reason it can not get module information the result of a GetLastError value is used instead:
-Output: p 10. pid=0x378 12b 299
+Output: p 10. pid=0x378 12b 299<br>
 LastErrorValue: (Win32) 0x12b (299) - Only part of a ReadProcessMemory or WriteProcessMemory request was completed.
