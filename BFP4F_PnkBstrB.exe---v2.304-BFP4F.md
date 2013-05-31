@@ -348,7 +348,7 @@ Note that all s sub-commands that contain an '?' utilize yet another cipher. Any
 #####sc command
 This command is used to extract another key value from PnkBstrB. This key is used for encoding/decoding requests and responses for the s command (and possibly others). See Sub-Crypt Routine (in C#) for more details.
 
-#####sv command
+#####s?v command
 This command is used to gather information about the current running PnkBstrB service and various properties and values. Example response:<br>
 v 1590 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0
 * v - the start of the response data
@@ -363,8 +363,8 @@ v 1590 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0
 * 0 - Value of dword_428D00 TODO: Figure out what this value is
 * 0 - Value of dword_428D04 TODO: Figure out what this value is
 
-#####sp command
-The sp command is used for gaining the entire system's list of current running PIDs. The first command is used to get the number of processes. Subsequent requests will force PnkBstrB to return various information about the process, such as the executable name, size of the image and the pid.
+#####s?p command
+The s?p command is used for gaining the entire system's list of current running PIDs. The first command is used to get the number of processes. Subsequent requests will force PnkBstrB to return various information about the process, such as the executable name, size of the image and the pid.
 
 Request 1:<br>
 Input: s?p<br>
@@ -378,8 +378,8 @@ If for some reason it can not get module information the result of a GetLastErro
 Output: p 10. pid=0x378 12b 299<br>
 LastErrorValue: (Win32) 0x12b (299) - Only part of a ReadProcessMemory or WriteProcessMemory request was completed.
 
-#####sm command
-The sm command is used by PunkBuster to enumerate all of the loaded modules in the provided pid. If the first request does not contain a pid, it uses the value of the game pid that came from the qc command or the load command. Subsequent requests will return the module number, base address, size of the module and the module path.
+#####s?m command
+The s?m command is used by PunkBuster to enumerate all of the loaded modules in the provided pid. If the first request does not contain a pid, it uses the value of the game pid that came from the qc command or the load command. Subsequent requests will return the module number, base address, size of the module and the module path.
 <br>
 Request 1:<br>
 Input: s?m<br>
