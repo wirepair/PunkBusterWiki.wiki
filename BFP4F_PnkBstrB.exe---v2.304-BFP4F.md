@@ -129,8 +129,8 @@ List of obfuscated function pointers:
 * .data:00428D54     [OpenProcess](http://msdn.microsoft.com/en-us/library/windows/desktop/ms684320(v=vs.85\).aspx)
 * .data:00428D58     [EnumProcesses](http://msdn.microsoft.com/en-us/library/windows/desktop/ms682629(v=vs.85\).aspx)
 * .data:00428D5C     [EnumProcessModules](http://msdn.microsoft.com/en-us/library/windows/desktop/ms682631(v=vs.85\).aspx)
-* .data:00428D60     [GetModuleFileNameExA](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683198(v=vs.85\).aspx) - Only called from obfuscated code
-* .data:00428D64     [GetModuleFileNameExA](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683198(v=vs.85\).aspx)
+* .data:00428D60     [GetModuleFileNameExA](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683198(v=vs.85\).aspx)
+* .data:00428D64     [GetModuleInformation](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683201(v=vs.85\).aspx)
 * .data:00428D68     [OpenProcessToken](http://msdn.microsoft.com/en-us/library/windows/desktop/aa379295(v=vs.85\).aspx)
 * .data:00428D6C     [LookupPrivilegeValueA](http://msdn.microsoft.com/en-us/library/windows/desktop/aa379180(v=vs.85\).aspx)
 * .data:00428D70     [AdjustTokenPrivileges](http://msdn.microsoft.com/en-us/library/windows/desktop/aa375202(v=vs.85\).aspx)
@@ -362,4 +362,3 @@ v 1590 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0
 * 0 - Value of dword_428DA8 TODO: Figure out what this value is
 * 0 - Value of dword_428D00 TODO: Figure out what this value is
 * 0 - Value of dword_428D04 TODO: Figure out what this value is
-
