@@ -362,3 +362,18 @@ v 1590 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0
 * 0 - Value of dword_428DA8 TODO: Figure out what this value is
 * 0 - Value of dword_428D00 TODO: Figure out what this value is
 * 0 - Value of dword_428D04 TODO: Figure out what this value is
+
+#####sp command
+The sp command is used for gaining the entire system's list of current running PIDs. The first command is used to get the number of processes. Subsequent requests will force PnkBstrB to return various information about the process, such as the executable name, size of the image and the pid.
+
+Request 1:<br>
+Input: sp<br>
+Output: p pids=136<br>
+<br>
+Request 2:<br>
+Input: sp<br>
+Output: p 9. pid=0x34c 63000 C:\Program Files (x86)\NVIDIA Corporation\3D Vision\nvSCPAPISvr.exe
+
+If for some reason it can not get module information the result of a GetLastError value is used instead:
+Output: p 10. pid=0x378 12b 299
+LastErrorValue: (Win32) 0x12b (299) - Only part of a ReadProcessMemory or WriteProcessMemory request was completed.
