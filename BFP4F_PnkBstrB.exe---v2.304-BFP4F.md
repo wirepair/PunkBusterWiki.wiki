@@ -450,4 +450,4 @@ e3b_9.0.21022.8_none_96748342450f6aa2\MSVCR90D.dll]
  ^ 74b09ced
 .
 ```
-As you can see it will scan all memory pages and return the memory page that had the bytes, along with the exact address that the bytes that matched were found at. You'll also notice that it returns the first two bytes of the page encapsulated in brackets. A ^ <address> denotes the exact address the bytes searched were found at. A period denotes that all results have been returned.
+The above demonstrates PnkBstrB will scan all memory pages, returning the memory page that had the bytes, along with the exact address that the match was found at. You'll also notice that it returns the first two bytes of the page encapsulated in brackets. A ^ &lt;address&gt; denotes the exact address the bytes searched were found at. A period denotes that all results have been returned.
