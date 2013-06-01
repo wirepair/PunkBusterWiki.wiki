@@ -390,3 +390,33 @@ Request 2:<br>
 Input: s?m<br>
 Output: m 0. base=0x800000 size=0x1b000 c:\tools\FakeBFP4F.exe <br>
 <br>
+
+#####s?b command
+The s?b command returns a list of all memory pages mapped by the provided pid, or the game pid that was sent during the qc or load commands. Each page is returned with various information. The address the page starts at, if it spans page boundaries (will show up enclosed in paranthesis), the page size, and the access permissions of the page.
+<br>Example responses:<br>
+```
+35. 760000 101000 [C:\GitHub\Sync\idbs\pbcl.dll]
+35. 760000 1000 2
+36. 761000(760000) 5d000 20
+37. 7be000(760000) 5000 2
+38. 7c3000(760000) 1000 4
+39. 7c4000(760000) 48000 8
+40. 80c000(760000) 3000 4
+41. 80f000(760000) 2000 8
+42. 811000(760000) 15000 4
+43. 826000(760000) 3b000 80
+45. 880000 1b000 [c:\GitHub\Sync\tests\FakeBFP4F\Debug\FakeBFP4F.exe]
+```
+From index 35, we have two responses, one is contains the base address, size and module name. The second is base address of the page (PE header in this case) and page access permissions. Values for permissions are as follows:<br>
+- 2 = Read<br>
+- 4 = Read Write<br>
+- 8 = RW CopyOnWrite<br>
+- 20 = Read Executable<br>
+- 80 = RWE CopyOnWrite<br>
+- 104 = Guarded page<br>
+
+
+
+Request 1.
+Input: s?b<br>
+Output: 
