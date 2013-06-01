@@ -392,7 +392,7 @@ Output: m 0. base=0x800000 size=0x1b000 c:\tools\FakeBFP4F.exe <br>
 <br>
 
 #####s?b command
-The s?b command returns a list of all memory pages mapped by the provided pid, or the game pid that was sent during the qc or load commands. Each page is returned with various information. The address the page starts at, if it spans page boundaries (will show up enclosed in paranthesis), the page size, and the access permissions of the page.
+The s?b command with no parameters returns a list of all memory pages mapped by the provided pid, or the game pid that was sent during the qc or load commands. Each page is returned with various information. The address the page starts at, if it spans page boundaries (will show up enclosed in paranthesis), the page size, and the access permissions of the page.
 <br>Example responses:<br>
 ```
 35. 760000 101000 [C:\GitHub\Sync\idbs\pbcl.dll]
@@ -415,8 +415,39 @@ From index 35, we have two responses, one is contains the base address, size and
 - 80 = RWE CopyOnWrite<br>
 - 104 = Guarded page<br>
 
+Passing parameters to the s?b command allows you to search for specific bytes in memory. It follows the format: s?b <len> <byte1> <byte2> <byte3>. It is assumed that this is done for pattern matching.
 
-
-Request 1.
-Input: s?b<br>
-Output: 
+Request:<br>
+```
+Input: s?b 4 cc cc cc cc
+Output: b
+x4 cc cc cc cc
+14. 446000(350000) a000 4 {0 0}
+ ^ 44fa18
+36. 760000 101000 [C:\GitHub\Sync\idbs\pbcl.dll]
+36. 761000(760000) 5d000 20 {56 8b}
+ ^ 7ae712
+38. 7c3000(760000) 63000 4 {0 0}
+ ^ 80e763
+43. 880000 1b000 [c:\GitHub\Sync\tests\FakeBFP4F\Debug\FakeBFP4F.exe]
+43. 891000(880000) 4000 20 {cc cc}
+ ^ 891000
+71. 63710000 123000 [C:\Windows\WinSxS\x86_microsoft.vc90.debugcrt_1fc8b3b9a1e18
+e3b_9.0.21022.8_none_96748342450f6aa2\MSVCR90D.dll]
+71. 63711000(63710000) 110000 20 {a2 4b}
+ ^ 6374aa8f
+72. 63821000(63710000) 7000 4 {94 26}
+ ^ 6382474b
+76. 63840000 d6000 [C:\Windows\WinSxS\x86_microsoft.vc90.debugcrt_1fc8b3b9a1e18e
+3b_9.0.21022.8_none_96748342450f6aa2\MSVCP90D.dll]
+76. 63841000(63840000) ca000 20 {8f 4e}
+ ^ 638472ec
+106. 74ac0000 1c000 [C:\Windows\SYSTEM32\SspiCli.dll]
+106. 74ac1000(74ac0000) 15000 20 {0 0}
+ ^ 74ac321c
+111. 74af0000 ac000 [C:\Windows\SYSTEM32\RPCRT4.dll]
+111. 74af1000(74af0000) 9c000 20 {90 90}
+ ^ 74b09ced
+.
+```
+As you can see it will scan all memory pages and return the memory page that had the bytes, along with the exact address that the bytes that matched were found at. You'll also notice that it returns the first two bytes of the page encapsulated in brackets. A ^ <address> denotes the exact address the bytes searched were found at. A period denotes that all results have been returned.
