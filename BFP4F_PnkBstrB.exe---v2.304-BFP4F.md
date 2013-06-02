@@ -342,8 +342,10 @@ x4 cc cc cc cc<br>
 14. 446000(350000) a000 4 {0 0}<br>
  ^ 44fa18<br> |
 | ?B | Return information on modules that match a provided path | Client | Input:s?B C:\path\<br>Output: 2. 400000 101000 [C:\path\pbcl.dll]... |
-| ?n | ???? | Client | |
-| ?e | ???? | Client | |
+| ?n | Unknown command | Client | Input: s?e &lt;unk&gt; &lt;unk&gt; &lt;len&gt; &lt;bytes to match?&gt;<br>Output: b<br>x1 cc<br>
+. |
+| ?e | Unknown command | Client | Input: s?e &lt;unk&gt; &lt;unk&gt; &lt;len&gt; &lt;bytes to match?&gt;<br>Output: b<br>x1 cc<br>
+. |
 | ?c | ???? | Client | |
 | ?f | ???? | Client | |
 | ?a | ???? | Client | |
@@ -480,3 +482,6 @@ Output: b
 60. 1349000(1330000) 2000 2
 .
 ```
+
+#####s?e command
+Unknown command In the format: s?e &lt;unk&gt; &lt;unk&gt; &lt;len&gt; &lt;bytes to match?&gt;
