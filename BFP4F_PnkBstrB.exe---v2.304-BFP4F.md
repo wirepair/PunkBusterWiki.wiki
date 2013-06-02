@@ -312,7 +312,8 @@ qc4&lt;X&gt; &lt;game pid_base16&gt; 599605bc 1f1340e7 45b06266 3e570e22 226f3db
 * 45b06266 = 45B06266  00000000  ..
 * 3e570e22 = 3E570E22  36CE36CE  㛎㛎 (???)
 * 226f3db1 = pbcl.dll .data section (initially null)
-* 227a9658 = &lt;p&gt; ... &lt;/p&gt; suspected hack signatures?
+* 227a9658 = &lt;p&gt; ... &lt;/p&gt; suspected hack signatures? Value is used in a ReadProcessMemory request as the base address parameter.
+* 6780 = Size of memory to read for ReadProcessMemory request. This is used in other commands such as the '1' command.
 
 #####qh
 The qh command is used for grabbing the hard drive device ids and network interface mac addresses. Depending on the type of drive, various identifiers will be prepended to the hash values.
