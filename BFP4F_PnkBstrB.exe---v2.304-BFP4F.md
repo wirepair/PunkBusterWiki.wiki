@@ -336,7 +336,12 @@ Note that all s sub-commands that contain an '?' utilize yet another cipher. Any
 | ?v | Returns various information about PnkBstrB and what it currently knows about | Client | Input: s?v<br>Output: v ac4 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0 |  
 | ?p | First request returns total number of processes, subsequent requests return pid, size of image and module name | Client | Input:s?p<br>Output: p pids=136 |
 | ?m | First request returns total number of modules for game process, subsequent requests return module base, size, and path | Client | Input:s?m<br>Output: m 23Modules for pid 0xfd8 0 |
-| ?b | ???? | Client | |
+| ?b | Return or search all memory pages mapped by the target pid. | Client | Input: s?b 4 cc cc cc cc<br>
+Output: b<br>
+x4 cc cc cc cc<br>
+14. 446000(350000) a000 4 {0 0}<br>
+ ^ 44fa18<br> |
+| ?B | Return information on modules that match a provided path | Client | Input:s?B C:\path\<br>Output: 2. 400000 101000 [C:\path\pbcl.dll]... |
 | ?n | ???? | Client | |
 | ?e | ???? | Client | |
 | ?c | ???? | Client | |
@@ -451,3 +456,27 @@ e3b_9.0.21022.8_none_96748342450f6aa2\MSVCR90D.dll]
 .
 ```
 The above demonstrates PnkBstrB will scan all memory pages, returning the memory page that had the bytes, along with the exact address that the match was found at. You'll also notice that it returns the first two bytes of the page encapsulated in brackets. A ^ &lt;address&gt; denotes the exact address the bytes searched were found at. A period denotes that all results have been returned.
+
+#####s?B command
+This command is similar to the sb command but allows you to only return information for modules that match a path.
+```
+Input: s?B C:\GitHub\
+Output: b
+2. 400000 101000 [C:\GitHub\Sync\idbs\pbcl.dll]
+2. 400000 1000 2
+3. 401000(400000) 5d000 20
+4. 45e000(400000) 5000 2
+5. 463000(400000) 49000 8
+6. 4ac000(400000) 3000 4
+7. 4af000(400000) 2000 8
+8. 4b1000(400000) 15000 4
+9. 4c6000(400000) 3b000 80
+55. 1330000 1b000 [C:\GitHub\Sync\tests\FakeBFP4F\Debug\FakeBFP4F.exe]
+55. 1330000 1000 2
+56. 1331000(1330000) 10000 40
+57. 1341000(1330000) 4000 20
+58. 1345000(1330000) 2000 2
+59. 1347000(1330000) 2000 4
+60. 1349000(1330000) 2000 2
+.
+```
