@@ -77,7 +77,7 @@ It will continue to loop until a packet is received. If it does not receive any 
 Strings in PnkBstrB are encoded by using an xor key made up of five bytes. Each byte of this key is (seemingly?) randomly chosen for each string. The bytes for version 1036 can be found at: 00423044-00423048.
 ![String Decoder Bytes](images/pnkbstrb_string_obfusc_key.png)
  
-Each string is given it's own function which the application calls, then gets a pointer to the decoded string upon return. By using the below IDA script we can automate PnkDecode to load the exe as a library, and call the functions we can quickly and easily decode these strings. One thing to note, that PnkBstrB is non-relocatable so we have to ensure we load it at the base address it wants to be loaded at (0x00400000).
+Each string is given it's own function which the application calls, then gets a pointer to the decoded string upon return. By using the below IDA script it is possible to automate PnkDecode to load the exe as a library, call the functions and decode the strings. Note that PnkBstrB is non-relocatable so it must be loaded at the base address of 0x00400000.
 ```python
 #!/usr/bin/env python
 import subprocess
@@ -289,10 +289,10 @@ The below table represents all minor commands, these are all encrypted and are a
 | :------- |:-------------| :-----| :--------------------------------------------|
 | 1        | ??? | Client | ??? |
 | a        | Update PnkBstrA.exe | Client | ??? |
-| p        | ??? | Client | ??? |
-| q        | Another command sub-system | Client &amp; Server | ??? |
-| s        | Another command sub-system | Client | ??? |
-| u        | Unload PnkBstrB.exe (stops/uninstalls the service)| Client |  ??? |
+| p        | ??? | Client | ... |
+| q        | Another command sub-system | Client &amp; Server | ... |
+| s        | Another command sub-system | Client | ... |
+| u        | Unload PnkBstrB.exe (stops/uninstalls the service)| Client |  Input: u |
 | l        | Load the pnkbstrk.sys driver and install it as a service | Client | Input: l&lt;pid_base10&gt;C:\%USER%\%APPDATA%\Local\PunkBuster\BFP4F\pb\PnkBstrK.sys |
 
 ####q sub-commands
@@ -307,12 +307,12 @@ The below table represents all minor commands, these are all encrypted and are a
 Given the request of:
 qc4&lt;X&gt; &lt;game pid_base16&gt; 599605bc 1f1340e7 45b06266 3e570e22 226f3db1 227a9658 6780
 
-* 599605bc = ???
+* 599605bc = Appears to be a random value for modifying various Mersenne Twister values.
 * 1f1340e7 = 1F1340E7  0B980C90  .˜ (easyweb?))) 0B980C90 = (shader info?)
 * 45b06266 = 45B06266  00000000  ..
 * 3e570e22 = 3E570E22  36CE36CE  㛎㛎 (???)
 * 226f3db1 = pbcl.dll .data section (initially null)
-* 227a9658 = &lt;p&gt; ... &lt;/p&gt; suspected hack signatures
+* 227a9658 = &lt;p&gt; ... &lt;/p&gt; suspected hack signatures?
 
 #####qh
 The qh command is used for grabbing the hard drive device ids and network interface mac addresses. Depending on the type of drive, various identifiers will be prepended to the hash values.
@@ -328,7 +328,7 @@ TODO: Explain modification of md5 hashing algorithm to use a modifier.
 | ??? | ??? | Client | ??? |
 
 ####s sub-commands
-Note that all s sub-commands that contain an '?' utilize yet another cipher. Any data after the ? is to be encrypted with the 'sub-crypt' cipher detailed here TODO PUT HERE.
+Note that all s sub-commands that contain a '?' utilize yet another cipher. Any data after the ? is to be encrypted with the 'sub-crypt' cipher detailed here TODO PUT HERE.
 
 | 's' Sub-Commands | Description  | Sender | Example Command/Response  |
 | :------- |:-------------| :-----| :--------------------------------------------|
@@ -346,7 +346,7 @@ x4 cc cc cc cc<br>
 . |
 | ?e | Unknown command | Client | Input: s?e &lt;unk&gt; &lt;unk&gt; &lt;len&gt; &lt;bytes to match?&gt;<br>Output: b<br>x1 cc<br>
 . |
-| ?c | ???? | Client | |
+| ?c | Unknown command | Client | Input: s?c<br>Output: c |
 | ?f | ???? | Client | |
 | ?a | ???? | Client | |
 | ?s | ???? | Client | |
