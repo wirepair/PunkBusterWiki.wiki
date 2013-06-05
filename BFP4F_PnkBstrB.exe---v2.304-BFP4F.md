@@ -274,9 +274,53 @@ This routine is used for encoding and decoding various s sub commands (and possi
 
 #### MD5 Initialization Constants Modification
 PunkBuster slightly modified how the MD5 initialization constants are initialized, which can drastically change the resultant hash value. When hashing data, certain functions will pass a 'modifier' value to the MD5Init() function. Here is an example of normal MD5 Initialization versus PunkBusters modified one.
-| Original MD5Init | PunkBusters MD5Init |
-| :------- |:-------------|
-|```void MD5Init (MD5_CTX *mdContext)<br>{<br>	mdContext->i[0] = mdContext->i[1] = (UINT4)0;<br>/* Load magic initialization constants.*/<br>	mdContext->buf[0] = (UINT4)0x67452301;<br>	mdContext->buf[1] = <br>(UINT4)0xefcdab89;<br>	mdContext->buf[2] = (UINT4)0x98badcfe;<br>	mdContext->buf[3] = <br>UINT4)0x10325476;<br>}``` | ```void CustomMD5Init(MD5_CTX *mdContext, int modifier)<br>{<br><br>	<br>dContext->i[0] = mdContext->i[1] = (UINT4)0;<br>	mdContext->buf[0] = 11 * modifier + <br>UINT4)0x67452301;<br>	mdContext->buf[1] = 71 * modifier + (UINT4)0xefcdab89;<br>	mdContext-<br>buf[2] = 37 * modifier + (UINT4)0x98badcfe;<br>	mdContext->buf[3] = 97 * modifier + <br>UINT4)0x10325476;<br>}``` |  
+
+<table>
+<thead>
+<tr>
+<th align="left">Original MD5Init</th>
+<th align="left">PunkBusters MD5Init</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">
+
+```c
+void MD5Init (MD5_CTX *mdContext)
+{
+	mdContext->i[0] = mdContext->i[1] = (UINT4)0;
+
+	/* Load magic initialization constants.
+	*/
+	mdContext->buf[0] = (UINT4)0x67452301;
+	mdContext->buf[1] = (UINT4)0xefcdab89;
+	mdContext->buf[2] = (UINT4)0x98badcfe;
+	mdContext->buf[3] = (UINT4)0x10325476;
+}
+```
+
+</td>
+<td align="left">
+
+```c
+void CustomMD5Init(MD5_CTX *mdContext, int modifier)
+{
+	mdContext->i[0] = mdContext->i[1] = (UINT4)0;
+
+        /* Load magic initialization constants.
+	*/
+	mdContext->buf[0] = 11 * modifier + (UINT4)0x67452301;
+	mdContext->buf[1] = 71 * modifier + (UINT4)0xefcdab89;
+	mdContext->buf[2] = 37 * modifier + (UINT4)0x98badcfe;
+	mdContext->buf[3] = 97 * modifier + (UINT4)0x10325476;
+}
+```
+
+</td>
+</tr>
+</tbody>
+</table>
 
 ### Commands
 
