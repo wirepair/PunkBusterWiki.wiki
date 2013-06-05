@@ -271,6 +271,30 @@ This routine is used for encoding and decoding various s sub commands (and possi
             return input;
         }
 ```
+
+#### MD5 Initialization Constants Modification
+PunkBuster slightly modified how the MD5 initialization constants are initialized, which can drastically change the resultant hash value. When hashing data, certain functions will pass a 'modifier' value to the MD5Init() function. Here is an example of normal MD5 Initialization versus PunkBusters modified one.
+| Original MD5Init | PunkBusters MD5Init |
+| :------- |:-------------|
+|```void MD5Init (MD5_CTX *mdContext)
+{
+	mdContext->i[0] = mdContext->i[1] = (UINT4)0;
+
+	/* Load magic initialization constants.
+	*/
+	mdContext->buf[0] = (UINT4)0x67452301;
+	mdContext->buf[1] = (UINT4)0xefcdab89;
+	mdContext->buf[2] = (UINT4)0x98badcfe;
+	mdContext->buf[3] = (UINT4)0x10325476;
+}``` | void CustomMD5Init(MD5_CTX *mdContext, int modifier)
+{
+	mdContext->i[0] = mdContext->i[1] = (UINT4)0;
+	mdContext->buf[0] = 11 * modifier + (UINT4)0x67452301;
+	mdContext->buf[1] = 71 * modifier + (UINT4)0xefcdab89;
+	mdContext->buf[2] = 37 * modifier + (UINT4)0x98badcfe;
+	mdContext->buf[3] = 97 * modifier + (UINT4)0x10325476;
+}``` |  
+
 ### Commands
 
 | Major Command  | Description  | Sender | Example Command/Response  |
