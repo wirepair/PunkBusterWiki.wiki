@@ -7,7 +7,7 @@ Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debu
 ## PnkBstrB Anti-Analysis Tricks
 
 ### Code Obfuscation
-It is unknown if Even Balance implemented their own code obfuscation. Most 'sensitive' operations of PnkBstrB are done with in this segment of code. It is located in the .reloc section of the executable. It appears to have a custom command system where prior to calling into the obfuscated code, a specific value is pushed and then a jmp is executed. 
+It is unknown if Even Balance implemented their own code obfuscation. Most 'sensitive' operations of PnkBstrB are done with in this segment of code. It is located in the .data and .reloc sections of the executable. It appears to have a custom command system where prior to calling into the obfuscated code, a specific value is pushed and then it jmp's into the obfuscated segment. 
 
 ![Obfuscated Commands](images/obfusc_jmp_commands.png)
 
