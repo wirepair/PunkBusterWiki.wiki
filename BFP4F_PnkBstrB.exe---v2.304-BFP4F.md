@@ -387,14 +387,20 @@ The qh command is used for grabbing the hard drive device ids and network interf
 TODO: Explain modification of md5 hashing algorithm to use a modifier.
 
 #####qqP
-At this time the purpose of this command is unknown. It is hypotheised that it is used as some sort of heartbeat or client side validation that the server is legitimate. The value used in this command is a number of varying hex strings. See the below examples for a sampling of the values observed. It is unknown what this value is derived from. The server, upon receiving this command immediately jumps into obfuscated code and xor's the string using an unknown cipher. There are a few interesting properties of the algorithm and the resultant cipher text. 
-- The key stream is derived from some unknown algorithm. It uses only the last 3 bytes of the 3rd random number from the qc command as some sort of initialization. 
+At this time the purpose of this command is unknown. It is hypotheised that it is used as some sort of heartbeat or client side validation that the server is legitimate. The value used in this command is a number of varying hex strings. 
+Sample qqP values seen during analysis:
+- 0a329766c2df69a71c3b32ac27abd9cd2de50082202eff40ad198e29446003dce543fe59017e8b04251102835a3e0de2f5c7b86bacb24dbe7f436cdbaf0f1526f643b6545410d7440e39a26de3c45760d9f5961d286c5f168f3516d50ea86166e76f4c1cdc9621adf367801f708269aaf5e73b0b8805ae488362b6b1962896bedd7314e1542e4b18eb6c38f7da0ba10edbfff9e00092e8a080886e7512c0d126c5b1cfb9e2ec6b720971e2f13ab0f142d93998bd8c12190c5f91363b9c6bf594e3a39ab73484c9a4ec9e82b2c33421aac93b618df0b43f5a579fde2b10f050d7
+- 0abd1ad4659f2469decaf29ae39a914abe5fd63ee0f0c6006ce94ed5f620c189a503ad19b33f4bbedcd1b5402afcc9aeb28788056272f15849dd2bbf56cefbcec11654142abe9a1dbbff8707a6a6f11ebc8f46eed02036b05816be89f450263a95331dc99f7bbb66b30b1ae90a262968a8a709d648b46f085320766357e858a38d3dc4ab04f8f3beab2fe9b7a3d561bca1bfc4a0c052a0603a4a2e2dbe8a7de085557c8f93865030a347b08f1360991a92d76b8a38dcc7c21f47e605362ac5
+- 0a55613b0d1398a54df943a825d7048afe9f1780203008409d188e184460f3dce542ef59f37a8b03151100845a420ae2f7dbb859a8b23bac7f325bdba91e1520f143aa445414db44113aa25ee4c44660d9e6841d275c5f06883514cc0ea76166ec6e4c1ddc960fb0f3556a1f616f69a9e5e73e0988f6a748835db69f96289cd1cd8a18e15a423308fb592607c207b7eadd11e0d70085e0b077757e6f0fd0bd20c595bcc3bcd9914cf897cae34c8ced53c12baca58c38070c757d3a51
+
+It is unknown what these values are derived from. The server, upon receiving the qqP command immediately jumps into obfuscated code and xor's the string using an unknown cipher. There are a few interesting properties of the algorithm and the resultant cipher text. 
+- It uses only the last 3 bytes of the 3rd random number from the qc command as some sort of initialization to the algorithm. 
 - A four byte value is appended to the end of the cipher text. This value only changes if the last few bytes of the plaintext command are different, or the length is different.
 - It appears to be meant to work only within the valid ascii range. Specifying values greater than 0x7f do not encode properly.
-- You can send a variable sized input string.
+- You can send a variable sized input string and get back the resultant ciphertext with a 'q' value prepended and a four byte trailing value.
 - Modifying a byte anywhere in the input stream does **NOT** modify the next byte in the ciphertext. This property verifies that the algorithm works on each byte independently, much like ECB methods for block ciphers.
 
-To determine the bytes of the key, a client was written to send input strings with various values and length. To determine that the qc command's third parameter was used, the each byte of the value was changed until the ciphertext response appeared different.
+To determine the bytes of the key, a client was written to send input strings with various values and length. To determine that the qc command's third parameter was used, each byte of the qc command's values were changed until the ciphertext response resulted in different values.
 <br>
 **Example:**
 ```
@@ -457,10 +463,7 @@ First 391 bytes of key stream
 un-xor response with known keybytes...
 q P   1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
 ```
-Sample qqP values seen during analysis:
-- 0a329766c2df69a71c3b32ac27abd9cd2de50082202eff40ad198e29446003dce543fe59017e8b04251102835a3e0de2f5c7b86bacb24dbe7f436cdbaf0f1526f643b6545410d7440e39a26de3c45760d9f5961d286c5f168f3516d50ea86166e76f4c1cdc9621adf367801f708269aaf5e73b0b8805ae488362b6b1962896bedd7314e1542e4b18eb6c38f7da0ba10edbfff9e00092e8a080886e7512c0d126c5b1cfb9e2ec6b720971e2f13ab0f142d93998bd8c12190c5f91363b9c6bf594e3a39ab73484c9a4ec9e82b2c33421aac93b618df0b43f5a579fde2b10f050d7
-- 0abd1ad4659f2469decaf29ae39a914abe5fd63ee0f0c6006ce94ed5f620c189a503ad19b33f4bbedcd1b5402afcc9aeb28788056272f15849dd2bbf56cefbcec11654142abe9a1dbbff8707a6a6f11ebc8f46eed02036b05816be89f450263a95331dc99f7bbb66b30b1ae90a262968a8a709d648b46f085320766357e858a38d3dc4ab04f8f3beab2fe9b7a3d561bca1bfc4a0c052a0603a4a2e2dbe8a7de085557c8f93865030a347b08f1360991a92d76b8a38dcc7c21f47e605362ac5
-- 0a55613b0d1398a54df943a825d7048afe9f1780203008409d188e184460f3dce542ef59f37a8b03151100845a420ae2f7dbb859a8b23bac7f325bdba91e1520f143aa445414db44113aa25ee4c44660d9e6841d275c5f06883514cc0ea76166ec6e4c1ddc960fb0f3556a1f616f69a9e5e73e0988f6a748835db69f96289cd1cd8a18e15a423308fb592607c207b7eadd11e0d70085e0b077757e6f0fd0bd20c595bcc3bcd9914cf897cae34c8ced53c12baca58c38070c757d3a51
+
 
 
 
