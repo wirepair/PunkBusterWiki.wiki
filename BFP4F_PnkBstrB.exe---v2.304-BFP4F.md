@@ -399,6 +399,7 @@ It is unknown what these values are derived from. The server, upon receiving the
 - It appears to be meant to work only within the valid ascii range. Specifying values greater than 0x7f do not encode properly.
 - You can send a variable sized input string and get back the resultant ciphertext with a 'q' value prepended and a four byte trailing value.
 - Modifying a byte anywhere in the input stream does **NOT** modify the next byte in the ciphertext. This property verifies that the algorithm works on each byte independently, much like ECB methods for block ciphers.
+- If the qqP command starts with an ascii 0 (0x30) it will be removed in the response. This is important to know when calculating the resultant xor byte keys when re-using to decode other commands.
 
 To determine the bytes of the key, a client was written to send input strings with various values and length. To determine that the qc command's third parameter was used, each byte of the qc command's values were changed until the ciphertext response resulted in different values.
 <br>
@@ -464,7 +465,40 @@ un-xor response with known keybytes...
 q P   1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
 ```
 
+#####qqM command
+This command appears to create hashes of arbitrary modules or ranges of memory with in a module. The response data is encrypted in the same manner as the qqP command. 
+If sent: qqM * 1000 0 :
+Calls EnumProcessModules
+Calls GetModuleInformation
+Calls ReadProcessMemory 3 times, 65536 bytes then 8208 bytes, then 760 bytes.
+Creates hash of the data and sends back the response.
 
+If sent: qqM \RendDX9.dll 1000 0:
+Calls EnumProcessModules
+Calls GetModuleFileNameExA (on all modules)
+Calls GetModuleInformation (on RendDX9.dll, provided it is loaded).
+Gets base address, calls ReadProcessMemory of that module, creates hash and sends back a response.
+
+To decode the qqM data, it is possible to re-use the xor key stream from a qqP command. First send a qqP command with a long string to create a sufficient number of key bytes. Then xor each byte of the qqM response against it. It does appear however that the first three bytes of the response are an incorrect decoding. TODO: Work must be done to figure out why these bytes come back differently.
+<br>
+Example code to decrypt the qqM response using the keys derived from a qqP response stream:
+```python
+qqp_req = "qP a55613b0d1398a54df943a825d7048afe9f1780203008409d188e184460f3dce542ef59f37a8b03151100845a420ae2f7dbb859a8b23bac7f325bdba91e1520f143aa445414db44113aa25ee4c44660d9e6841d275c5f06883514cc0ea76166ec6e4c1ddc960fb0f3556a1f616f69a9e5e73e0988f6a748835db69f96289cd1cd8a18e15a423308fb592607c207b7eadd11e0d70085e0b077757e6f0fd0bd20c595bcc3bcd9914cf897cae34c8ced53c12baca58c38070c757d3a51"
+qqp_resp = "\x3E\xFD\xED\x49\x6D\x43\x40\x67\x50\x8A\x3E\xA1\x28\x3F\x2E\x16\x17\x24\x4E\x65\x1A\xC2\x84\xB1\x73\xFB\x13\x9F\x9B\xA8\x86\xEA\x43\x35\x5E\x01\x19\x68\xCF\x8F\x4D\xF4\xF1\x4B\xFD\x2F\xA8\xB8\x46\x9C\x6F\x83\xB7\xC9\x14\x33\xE4\x2B\xB4\xCC\x16\x51\xD5\xD9\xF8\xA1\x12\xC1\x8D\xB4\x46\x57\x6D\xCE\x71\x18\x59\xBF\x3B\x2A\x94\x60\x4C\x11\xAF\x4F\x9F\xF6\xA1\xD1\x72\xE5\x91\x0C\xBF\xFD\x2D\xEF\x38\x10\x9F\xA1\x1C\xA4\x70\xEB\x12\x24\x8F\x0E\x79\xA0\xED\x47\x22\xE0\x6C\x0F\x38\x7A\x2B\xDD\x8A\xEE\xB9\x6B\x4D\x4D\x23\x3F\xB0\x59\x6B\x66\x1B\x4E\x0D\x72\x66\x2D\xF9\xF7\xBE\xA3\xA4\x90\xA4\x85\x3D\xAF\x38\x57\x97\x03\x16\x54\x59\xBD\xC2\x2C\x39\x9D\xEB\xA9\x47\xB9\xD5\x85\x9C\xA7\x7E\x9C\x31\x5E\xE0\x9E\x90\x34\x67\x89\xFC\x2F\xE1\x7C\x58\xB8\xAE\x77\xB9\xD6\xD7\x74\x2A\x89\x4A\x47\x66\x93\x7E\xEB\x33\x38\xF0\x58\xE3\xC5\xD9\x9D\x4B\x22\x52\x18\xF5\x32\xF3\x3F\x19\xB4\x8A\x2C\x1F\x68\x49\xD1\x96\xE8\x82\xBB\x11\x6D\x72\xA3\xFF\x6F\xAE\x68\x32\x78\x4D\xF8\x06\x32\xD0\x2B\x0B\x1B\x03\x37\xC4\xCB\xD8\xFE\x43\xAE\xE2\x8A\x5E\xA6\x8A\x5D\x70\xE4\xCB\x0D\x95\x10\xCF\x06\xD6\x18\x8E\x67\x72\x61\xA7\x28\x85\x75\x71\x0B\x05\xDE\x8F\x8A\x6D\x4C\xEF\x99\x9C\x45\xC5\x6A\xBD\xC8\x62\x36\xB7\x2C\xD5\x2E\xD1\x28\x15\x85\x90\x13\x8F\xD3\x99\x76\xDF\x3E\x00\xEE\x25\x64\xC9\x98\x29\x40\xD5\xA9\xCB\x36\xFF\xDF\x18\xB4\xBC\xE9\xB3\x4D\xA8\x66\x7D\x12\xDA\x75\x58\xB0\x14\x55\xB3\x5C\xCF\xE1\x0F\xD3\xB3\x21\xA8\xE3\xF2\xD8\x20\x8F\x8C\x31\x17\xCE\xEC\x6D\x7D\x78\xAF\xAC\xE9\x2B\x52\x4F\xBC\x89\xEF\x01\x63\xCC\x4B\x66\x02\x40\x45\xFC\x81\x7D"
+qqM_req = "qM \\FakeBFP4F.exe 1000 0 \x00"
+qqM_resp = "\x23\xFD\x81\x6E\x39\x1D\x13\x14\x25\xB8\x3A\x83\x37\x69\x6F\x4B\x56\x20\x4A\x31\x4C\xDB\x80\xA2\x6E\xFB\x10\x99\xBD\xA8\x80\x9D\x43\x61\x79\x57\x61\x4D\xC7\xFC\x31\xF5\xF4\x3A\x8A\x5D\xDC\xB6\x36\xEE\x10\xD1\xB2\xB7\x1A\x17\xE3\x13"
+keybytes = []
+for i in xrange(0, len(qqp_req)):
+    keybyte = ord(qqp_req[i])^ord(qqp_resp[i])
+    keybytes.append(keybyte)
+
+decoded = ["%c"%(ord(qqM_resp[i])^keybytes[i]) for i in xrange(0, len(qqM_resp))]
+print "Request: %s"%qqM_req
+print "Response: %s"%("".join(decoded))
+output:
+Request: qM \FakeBFP4F.exe 1000 0 
+Response: lPLFakeBFP4F.exe 1000 0 |813B76C85A3AC9DD17ADBD6DBF64F6A6
+```
 
 
 ####p sub-commands
