@@ -353,7 +353,7 @@ The below table represents all minor commands, these are all encrypted and are a
 | :------- |:-------------| :-----| :--------------------------------------------|
 | c | Sends game pid, address of suspected hack sigs in the game process, MT init values and more. | Client | Input: qc4&lt;X&gt; &lt;game pid_base16&gt; 599605bc 1f1340e7 45b06266 3e570e22 226f3db1 227a9658 6780 |
 | h | Get a custom md5 hash of physical drives and adapter mac addresses | Client | Input: qh<br>Output: hsaXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX taXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX mXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX |
-| qP | ??? | Client | ??? |
+| qP | Unknown (possibly) client server heartbeat or validation. See the qqP command section for details. | Client | Input: qqP 0a55613b0d...<br>Output: q&lt;xor encrypted response&gt;&lt;4 bytes&gt; |
 | qM | ??? | Client | ??? |
 
 #####qc
