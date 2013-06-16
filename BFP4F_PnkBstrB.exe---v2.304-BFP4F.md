@@ -198,11 +198,11 @@ From this point forward, the 'e' command is used for the majority of communicati
 #### Protocol Encryption
 Even Balance elected to create custom ciphers for encrypting their UDP based communications between the pbcl.dll and the PnkBstrB.exe service. 
 
-These ciphers simple addition/subtraction operations which disregard overflows. All 'byte' variables shown in the below algorithms are INT8 (signed char) values. What is interesting is that the algorithm depends on the buffers size as it is xor'd with the initial key. Where they came up with this algorithm is beyond me, it is crazy.
+These ciphers use simple addition, subtraction, multiplication, and division operations which disregard overflows. All 'byte' variables shown in the below algorithms are INT8 (signed char) values. What is interesting is that the algorithm depends on the buffers size as it is xor'd with the initial key. Where they came up with this algorithm is beyond me, it is crazy.
 
 At first it was assumed since the algorithms look different that they were calculating differently. It turns out both algorithms shown below result in the same plaintext to ciphertext translations.
 
-#### Client To Server Encryption/Decryption Routine (in C)
+#### Server and Client Encryption/Decryption Routine (in C)
 ```c
 rand_number_session_key = MT(GetTickCount());
 gRandop = 0x24A7AC37 - 0x345A59E0 * rand_number_session_key;
@@ -227,7 +227,7 @@ for (idx = 0; idx < buf_len; idx++)
 }
 ```
 
-#### Server To Client Encryption/Decryption Routine (in C)
+#### Server and Client Encryption/Decryption Routine (in C)
 ```c
 rand_number_session_key = MT(GetTickCount());
 gRandop = 0x24A7AC37 - 0x345A59E0 * rand_number_session_key;
