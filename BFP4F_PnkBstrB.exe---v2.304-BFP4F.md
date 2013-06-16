@@ -196,9 +196,11 @@ This results in a hash that looks something like: hFE36EB46A7E1251AB5E9F9511DDDE
 From this point forward, the 'e' command is used for the majority of communications. The 'e' command is in the following format: e&lt;nonce&gt; &lt;encrypted_communications&gt;.
 
 #### Protocol Encryption
-Even Balance elected to create custom stream ciphers for encrypting their UDP based communications between the pbcl.dll and the PnkBstrB.exe service. Client to Server uses one algorithm, and Server to Client uses another. 
+Even Balance elected to create custom ciphers for encrypting their UDP based communications between the pbcl.dll and the PnkBstrB.exe service. 
 
-Both are simple addition/subtraction operations which disregard overflows. All 'byte' variables shown in the below algorithms are INT8 (signed char) values. What is interesting is that the algorithm depends on the buffers size as it is xor'd with the initial key. Where they came up with this algorithm is beyond me, it is crazy.
+These ciphers simple addition/subtraction operations which disregard overflows. All 'byte' variables shown in the below algorithms are INT8 (signed char) values. What is interesting is that the algorithm depends on the buffers size as it is xor'd with the initial key. Where they came up with this algorithm is beyond me, it is crazy.
+
+At first it was assumed since the algorithms look different that they were calculating differently. It turns out both algorithms shown below result in the same plaintext to ciphertext translations.
 
 #### Client To Server Encryption/Decryption Routine (in C)
 ```c
@@ -253,7 +255,7 @@ for (idx = 0; idx < buf_len; idx++)
 ```
 
 #### Sub-Crypt Routine (in C#)
-This routine is used for encoding and decoding various s sub commands (and possibly others). That's right, PunkBuster encapsulates commands in two different encryption algorithms. The key is retrieved by the client by calling the 'sc' command. The response is a DWORD value that needs to be added to the length of the data to be encoded/decoded.
+This routine is used for encoding and decoding various s sub commands (and possibly others). PunkBuster encapsulates commands in two different ciphers. The key is retrieved by the client by calling the 'sc' command. The response is a DWORD value that needs to be added to the length of the data to be encoded/decoded.
 ```C#
         protected UInt32 sub_key = ...sc command response dword...
         public byte[] sub_crypt(byte[] input, int length)
@@ -355,28 +357,26 @@ The below table represents all minor commands, these are all encrypted and are a
 | qM | ??? | Client | ??? |
 
 #####qc
-One of the more important commands that the client sends to the PnkBstrB service. It contains a number of parameters that are used by the service as well as for use in other commands. Of most interest is the second to last parameter which contains the address of the ???. These patterns appear to be changed/updated on a regular basis. The pid parameter sent as a parameter is also used in the Windows ServiceStatus loop, once set, it constantly polls the process by calling OpenProcess(..., game_pid) and verifying it is alive, then immediately calls close handle once complete. If it is closed a variable containing the run state is set to signify the game is no longer running.
+One of the most important commands that the client sends to the PnkBstrB service. It contains a number of parameters that are used by the service as well as for use in other commands. Of most interest is the second to last parameter which contains the address of the ???. These patterns appear to be changed/updated on a regular basis. The pid parameter sent as a parameter is also used in the Windows ServiceStatus loop, once set, it constantly polls the process by calling OpenProcess(..., game_pid) and verifying it is alive, then immediately calls close handle once complete. If it is closed a variable containing the run state is set to signify the game is no longer running.
 
 This command also initiates scanning processes. A call from with in the obfuscated code calls EnumProcesses to get a list of currently running processes. After which it loops over each pid attempting to OpenProcess it. If it succeeds, it closes the handle and continues to the next pid. After it has iterated over all processes, it begins looking into each process in more depth.
 
 OpenProcess is called to get a handle to each previously successfully opened process. It calls EnumProcessModules and VirtualQueryEx for each process that was successfully opened. During testing it appears if these calls fail, it will move on to scanning the game process's memory. 
 
 First it gets a handle to the game pid, then gets an address of a page of memory by calling VirtualQueryEx. For each page of memory it is able to open, it will call ReadProcessMemory reading 4096 bytes and then jumps into obfuscated code. It continues to do this for all available memory of the game process, incrementing by 4096 bytes for each read. TODO: Document what it does after it reads. 
-
-
-    
+  
 Given the request of:
 qc45 c6c 599605bc 1f1340e7 45b06266 3e570e22 226f3db1 227a9658 6a80
 
 * 45 - Possibly the version of patterns, seems to update/change when the patterns are updated. 
 * c6c - Game pid in base 16
 * 599605bc = Appears to be a random value for modifying various Mersenne Twister values.
-* 1f1340e7 = 1F1340E7  0B980C90  .˜ (easyweb?))) 0B980C90 = (shader info?)
-* 45b06266 = 45B06266  00000000  ..
-* 3e570e22 = 3E570E22  36CE36CE  㛎㛎 (???)
+* 1f1340e7 = unknown used random number generated by client.
+* 45b06266 = Random number generated by client used in generating the encrypted qqP value response.
+* 3e570e22 = unknown used random number generated by client.
 * 226f3db1 = pbcl.dll .data section (initially null)
 * 227a9658 = &lt;p&gt; ... &lt;/p&gt; suspected hack signatures? Value is used in a ReadProcessMemory request as the base address parameter for copying the hack signatures to PnkBstrB.
-* 6780 = Size of memory to read for ReadProcessMemory request. This is used in other commands such as the '1' command. As well as reading the suspected hack signatures.
+* 6a80= Size of memory to read for ReadProcessMemory request. This is used in other commands such as the '1' command. As well as reading the suspected hack signatures.
 
 #####qh
 The qh command is used for grabbing the hard drive device ids and network interface mac addresses. Depending on the type of drive, various identifiers will be prepended to the hash values.
@@ -387,7 +387,80 @@ The qh command is used for grabbing the hard drive device ids and network interf
 TODO: Explain modification of md5 hashing algorithm to use a modifier.
 
 #####qqP
-This command 
+At this time the purpose of this command is unknown. The value used in this command is a long hex string that changes when the patterns are changed. It is unknown what this value is derived from. The server, upon receiving this command immediately jumps into obfuscated code and xor's the string with an unknown derived key stream. There are a few interesting properties of the resultant cipher text. 
+- The cipher text is always the same even if PnkBstrB is restarted. It is not tied to the session key like the other ciphers. 
+- The key stream is derived from some unknown algorithm which uses only the last 3 bytes of the 3rd random number from the qc command. 
+- A 4 or 6 byte value is appended to the end of the cipher text. This value only changes if the last few bytes of the plaintext command are different, or the length is different.
+- It appears to be meant to work only within the valid ascii range. Specifying values greater than 0x7f do not encode properly.
+- You can send a variable sized input string.
+- Modifying one byte anywhere in the input stream does **NOT** modify the following ciphertext byte. This property verifies that the algorithm works on each individual byte independently, much like ECB methods for block ciphers.
+
+To determine the bytes of the key, a client was written to send input strings with various values and length. 
+1. Sending an input buffer of all '1' or 0x31 characters.
+2. Take response data which is the same size, minus the 4 trailing bytes.
+3. Iterate over output xor'ing it with 0x31 to derive the bytes of the key for each position. 
+<br>
+**Example:**
+```
+Send: qc45 {0:x} 50769e7 3c3c150f 4d423f28 782f36a0 22073db1 00C496C8 6a80
+Send: qqP  1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 
+
+Response:
+71 3E FD EC 19 69 47 47  67 52 D9 3F F4 28 3D 26 q>...iGG gR.?.(=&
+1F 47 20 4B 30 4D CA 81  B3 23 F2 10 9B CE AE 87 .G.K0M.. .#......
+EF 4A 65 09 55 11 3F CF  89 44 F5 F2 4A FF 2E A9 .Je.U.?. .D..J...
+B1 43 9D 67 D6 B7 C0 1D  67 E4 22 B1 C9 11 50 82 .C.g.... g."...P.
+DB AD F3 46 C5 88 B7 12  00 69 C6 26 1A 5F EF 32 ...F.... .i.&._.2
+79 95 62 4C 15 AF 4F 9E  F7 A8 D4 76 B5 94 0F BE y.bL..O. ...v....
+AD 79 EC 6F 16 CA F2 4F  AD 74 E3 42 2D DC 0D 7B .y.o...O .t.B-..{
+F3 BD 15 24 B7 6E 0C 3C  29 7E 8E DA E6 B9 3F 4D ...$.n.< )~....?M
+49 20 3E E7 59 6E 64 4B  1E 08 77 62 28 F9 F2 EB I.>.YndK ..wb(...
+F0 A1 95 A4 85 3F FF 68  54 93 57 42 51 0B B8 C7 .....?.h T.WBQ...
+2B 3E 9C BE A1 13 BE DC  80 9C F2 7D 9A 35 0C E4 +>...... ...}.5..
+C9 91 33 6E 80 FE 2B E1  79 0A EA AF 23 E9 D0 D0 ..3n..+. y...#...
+74 2D 8E 1E 15 61 C7 7B  B9 33 6D A5 0A EB C2 D8 t-...a.{ .3m.....
+CA 18 23 05 1A F1 36 F4  6F 19 E3 8D 2C 18 3F 4E ..#...6. o...,.?N
+D9 C6 E0 D6 BF 45 6B 70  F7 FE 67 A7 61 65 7F 1D .....Ekp ..g.ae..
+FE 03 3B D9 29 0F 4E 50  30 CC 9C D0 F9 40 A7 EA ..;.).NP 0....@..
+D8 0B A6 D8 08 79 B4 CB  04 C1 10 CB 56 D3 1B 8C .....y.. ....V...
+65 73 68 F0 7B 81 7D 72  0C 04 D8 DD 89 6C 4A BC esh.{.}r .....lJ.
+9F C8 15 90 3F BD C8 36  37 E2 2A D4 2F D8 2C 41 ....?..6 7.*./.,A
+84 C3 12 89 D5 9F 72 D9  6A 07 B9 24 33 9C 99 7A ......r. j..$3..z
+15 D6 A8 99 32 F7 DB 4B  E6 EE EB E0 1F FD 6E 75 ....2..K ......nu
+12 DF 27 0F B9 1C 53 E1  0C 9B E3 0A 81 BA 73 FC ..'...S. ......s.
+B6 F6 DA 72 8F 8F 62 47  9C BC 69 74 2A AD A5 E8 ...r..bG ..it*...
+2D 53 1D BA 8D E9 54 61  9C 4F 66 13 0D 0F A0 CD -S....Ta .Of.....
+4C 6C 1C 27 29 4A 33 22  A4               Ll.')J3" .
+```
+
+To decode the ciphertext iterate over the output and un-xor it with the input. Take care to remove the initial 'q' character otherwise it will not decode properly. Also note this does not handle the trailing four bytes.
+```python
+
+resp = "\x3E\xFD\xEC\x19\x69\x47\x47\x67\x52\xD9\x3F\xF4\x28\x3D\x26\x1F\x47\x20\x4B\x30\x4D\xCA\x81\xB3\x23\xF2\x10\x9B\xCE\xAE\x87\xEF\x4A\x65\x09\x55\x11\x3F\xCF\x89\x44\xF5\xF2\x4A\xFF\x2E\xA9\xB1\x43\x9D\x67\xD6\xB7\xC0\x1D\x67\xE4\x22\xB1\xC9\x11\x50\x82\xDB\xAD\xF3\x46\xC5\x88\xB7\x12\x00\x69\xC6\x26\x1A\x5F\xEF\x32\x79\x95\x62\x4C\x15\xAF\x4F\x9E\xF7\xA8\xD4\x76\xB5\x94\x0F\xBE\xAD\x79\xEC\x6F\x16\xCA\xF2\x4F\xAD\x74\xE3\x42\x2D\xDC\x0D\x7B\xF3\xBD\x15\x24\xB7\x6E\x0C\x3C\x29\x7E\x8E\xDA\xE6\xB9\x3F\x4D\x49\x20\x3E\xE7\x59\x6E\x64\x4B\x1E\x08\x77\x62\x28\xF9\xF2\xEB\xF0\xA1\x95\xA4\x85\x3F\xFF\x68\x54\x93\x57\x42\x51\x0B\xB8\xC7\x2B\x3E\x9C\xBE\xA1\x13\xBE\xDC\x80\x9C\xF2\x7D\x9A\x35\x0C\xE4\xC9\x91\x33\x6E\x80\xFE\x2B\xE1\x79\x0A\xEA\xAF\x23\xE9\xD0\xD0\x74\x2D\x8E\x1E\x15\x61\xC7\x7B\xB9\x33\x6D\xA5\x0A\xEB\xC2\xD8\xCA\x18\x23\x05\x1A\xF1\x36\xF4\x6F\x19\xE3\x8D\x2C\x18\x3F\x4E\xD9\xC6\xE0\xD6\xBF\x45\x6B\x70\xF7\xFE\x67\xA7\x61\x65\x7F\x1D\xFE\x03\x3B\xD9\x29\x0F\x4E\x50\x30\xCC\x9C\xD0\xF9\x40\xA7\xEA\xD8\x0B\xA6\xD8\x08\x79\xB4\xCB\x04\xC1\x10\xCB\x56\xD3\x1B\x8C\x65\x73\x68\xF0\x7B\x81\x7D\x72\x0C\x04\xD8\xDD\x89\x6C\x4A\xBC\x9F\xC8\x15\x90\x3F\xBD\xC8\x36\x37\xE2\x2A\xD4\x2F\xD8\x2C\x41\x84\xC3\x12\x89\xD5\x9F\x72\xD9\x6A\x07\xB9\x24\x33\x9C\x99\x7A\x15\xD6\xA8\x99\x32\xF7\xDB\x4B\xE6\xEE\xEB\xE0\x1F\xFD\x6E\x75\x12\xDF\x27\x0F\xB9\x1C\x53\xE1\x0C\x9B\xE3\x0A\x81\xBA\x73\xFC\xB6\xF6\xDA\x72\x8F\x8F\x62\x47\x9C\xBC\x69\x74\x2A\xAD\xA5\xE8\x2D\x53\x1D\xBA\x8D\xE9\x54\x61\x9C\x4F\x66\x13\x0D\x0F\xA0\xCD\x4C\x6C\x1C\x27\x29\x4A\x33\x22\xA4"
+req = "qP 1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 \x00"
+print "Request length: %d"%len(req)
+print "Response length: %d"%len(resp)
+keybytes = []
+print "First %d bytes of key stream"%(len(resp)-1)
+for i in xrange(0, len(req)):
+    keybyte = ord(resp[i])^ord(req[i])
+    print "%02x"%keybyte,
+    keybytes.append(keybyte)
+
+print ""
+print "un-xor response with known keybytes..."
+for i in xrange(0, len(resp)):
+    print "%c"%(ord(resp[i])^keybytes[i]),
+
+output:
+Request length: 387
+Response length: 392
+First 391 bytes of key stream
+4f ad cc 28 58 76 76 56 63 e8 0e c5 19 0c 17 2e 76 11 7a 01 7c fb b0 82 12 c3 21 aa ff 9f b6 de 7b 54 38 64 20 0e fe b8 75 c4 c3 7b ce 1f 98 80 72 ac 56 e7 86 f1 2c 56 d5 13 80 f8 20 61 b3 ea 9c c2 77 f4 b9 86 23 31 58 f7 17 2b 6e de 03 48 a4 53 7d 24 9e 7e af c6 99 e5 47 84 a5 3e 8f 9c 48 dd 5e 27 fb c3 7e 9c 45 d2 73 1c ed 3c 4a c2 8c 24 15 86 5f 3d 0d 18 4f bf eb d7 88 0e 7c 78 11 0f d6 68 5f 55 7a 2f 39 46 53 19 c8 c3 da c1 90 a4 95 b4 0e ce 59 65 a2 66 73 60 3a 89 f6 1a 0f ad 8f 90 22 8f ed b1 ad c3 4c ab 04 3d d5 f8 a0 02 5f b1 cf 1a d0 48 3b db 9e 12 d8 e1 e1 45 1c bf 2f 24 50 f6 4a 88 02 5c 94 3b da f3 e9 fb 29 12 34 2b c0 07 c5 5e 28 d2 bc 1d 29 0e 7f e8 f7 d1 e7 8e 74 5a 41 c6 cf 56 96 50 54 4e 2c cf 32 0a e8 18 3e 7f 61 01 fd ad e1 c8 71 96 db e9 3a 97 e9 39 48 85 fa 35 f0 21 fa 67 e2 2a bd 54 42 59 c1 4a b0 4c 43 3d 35 e9 ec b8 5d 7b 8d ae f9 24 a1 0e 8c f9 07 06 d3 1b e5 1e e9 1d 70 b5 f2 23 b8 e4 ae 43 e8 5b 36 88 15 02 ad a8 4b 24 e7 99 a8 03 c6 ea 7a d7 df da d1 2e cc 5f 44 23 ee 16 3e 88 2d 62 d0 3d aa d2 3b b0 8b 42 cd 87 c7 eb 43 be be 53 76 ad 8d 58 45 1b 9c 94 d9 1c 62 2c 8b bc d8 65 50 ad 7e 57 22 3c 3e 91 fc 7d 5d 3c 27 
+un-xor response with known keybytes...
+q P   1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+```
+
 
 ####p sub-commands
 | 'p' Sub-Commands | Description  | Sender | Example Command/Response  |
