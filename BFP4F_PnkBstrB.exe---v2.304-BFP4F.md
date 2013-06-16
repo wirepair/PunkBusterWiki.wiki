@@ -355,12 +355,20 @@ The below table represents all minor commands, these are all encrypted and are a
 | qM | ??? | Client | ??? |
 
 #####qc
-One of the more important commands that the client sends to the PnkBstrB service. It contains a number of parameters that are used by the system as well as other commands. Of most interest is the second to last parameter which contains the address of the suspected hack signatures. These patterns appear to be changed/updated on a regular basis. The pid parameter is also used in the Windows ServiceStatus loop, once set, it constantly polls the process by calling OpenProcess(..., game_pid) and verifying it is alive, then immediately calls close handle once complete. 
+One of the more important commands that the client sends to the PnkBstrB service. It contains a number of parameters that are used by the service as well as for use in other commands. Of most interest is the second to last parameter which contains the address of the ???. These patterns appear to be changed/updated on a regular basis. The pid parameter sent as a parameter is also used in the Windows ServiceStatus loop, once set, it constantly polls the process by calling OpenProcess(..., game_pid) and verifying it is alive, then immediately calls close handle once complete. If it is closed a variable containing the run state is set to signify the game is no longer running.
 
+This command also initiates scanning processes. A call from with in the obfuscated code calls EnumProcesses to get a list of currently running processes. After which it loops over each pid attempting to OpenProcess it. If it succeeds, it closes the handle and continues to the next pid. After it has iterated over all processes, it begins looking into each process in more depth.
+
+OpenProcess is called to get a handle to each previously successfully opened process. It calls EnumProcessModules and VirtualQueryEx for each process that was successfully opened. During testing it appears if these calls fail, it will move on to scanning the game process's memory. 
+
+First it gets a handle to the game pid, then gets an address of a page of memory by calling VirtualQueryEx. For each page of memory it is able to open, it will call ReadProcessMemory reading 4096 bytes and then jumps into obfuscated code. It continues to do this for all available memory of the game process, incrementing by 4096 bytes for each read. TODO: Document what it does after it reads. 
+
+
+    
 Given the request of:
-qc43 c6c 599605bc 1f1340e7 45b06266 3e570e22 226f3db1 227a9658 6780
+qc45 c6c 599605bc 1f1340e7 45b06266 3e570e22 226f3db1 227a9658 6a80
 
-* 43 - Possibly the version of patterns, seems to update/change when the patterns are updated. 
+* 45 - Possibly the version of patterns, seems to update/change when the patterns are updated. 
 * c6c - Game pid in base 16
 * 599605bc = Appears to be a random value for modifying various Mersenne Twister values.
 * 1f1340e7 = 1F1340E7  0B980C90  .˜ (easyweb?))) 0B980C90 = (shader info?)
@@ -377,6 +385,9 @@ The qh command is used for grabbing the hard drive device ids and network interf
 * a - Seems to occur when it is not possible to get the ID. Reproducible by running PnkBstrB.exe in VMWare. Interestingly, it will return an empty hash of: hsa000000000000000000000000000000 and ta000000000000000000000000000000
 
 TODO: Explain modification of md5 hashing algorithm to use a modifier.
+
+#####qqP
+This command 
 
 ####p sub-commands
 | 'p' Sub-Commands | Description  | Sender | Example Command/Response  |
