@@ -514,16 +514,10 @@ Note that all s sub-commands that contain a '?' utilize yet another cipher. Any 
 | ?v | Returns various information about PnkBstrB and what it currently knows about | Client | Input: s?v<br>Output: v ac4 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0 |  
 | ?p | First request returns total number of processes, subsequent requests return pid, size of image and module name | Client | Input:s?p<br>Output: p pids=136 |
 | ?m | First request returns total number of modules for game process, subsequent requests return module base, size, and path | Client | Input:s?m<br>Output: m 23Modules for pid 0xfd8 0 |
-| ?b | Return or search all memory pages mapped by the target pid. | Client | Input: s?b 4 cc cc cc cc<br>
-Output: b<br>
-x4 cc cc cc cc<br>
-14. 446000(350000) a000 4 {0 0}<br>
- ^ 44fa18<br> |
+| ?b | Return or search all memory pages mapped by the target pid. | Client | Input: s?b 4 cc cc cc cc<br> Output: b<br>x4 cc cc cc cc<br>14. 446000(350000) a000 4 {0 0}<br> ^ 44fa18<br> |
 | ?B | Return information on modules that match a provided path | Client | Input:s?B C:\path\<br>Output: 2. 400000 101000 [C:\path\pbcl.dll]... |
-| ?n | Unknown command | Client | Input: s?e &lt;unk&gt; &lt;unk&gt; &lt;len&gt; &lt;bytes to match?&gt;<br>Output: b<br>x1 cc<br>
-. |
-| ?e | Unknown command | Client | Input: s?e &lt;unk&gt; &lt;unk&gt; &lt;len&gt; &lt;bytes to match?&gt;<br>Output: b<br>x1 cc<br>
-. |
+| ?n | Unknown command | Client | Input: s?e &lt;unk&gt; &lt;unk&gt; &lt;len&gt; &lt;bytes to match?&gt;<br>Output: b<br>x1 cc<br>. |
+| ?e | Unknown command | Client | Input: s?e &lt;unk&gt; &lt;unk&gt; &lt;len&gt; &lt;bytes to match?&gt;<br>Output: b<br>x1 cc<br>. |
 | ?c | Unknown command | Client | Input: s?c<br>Output: c |
 | ?f | ???? | Client | |
 | ?a | ???? | Client | |
@@ -551,34 +545,34 @@ v 1590 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0
 #####s?p command
 The s?p command is used for gaining the entire system's list of current running PIDs. The first command is used to get the number of processes. Subsequent requests will force PnkBstrB to return various information about the process, such as the executable name, size of the image and the pid.
 
-Request 1:<br>
+**Request 1:**<br>
 Input: s?p<br>
 Output: p pids=136<br>
 <br>
-Request 2:<br>
+**Request 2:**<br>
 Input: s?p<br>
 Output: p 9. pid=0x34c 63000 C:\Program Files (x86)\NVIDIA Corporation\3D Vision\nvSCPAPISvr.exe
 
-If for some reason it can not get module information the result of a GetLastError value is used instead:
+If for some reason it can not get module information the result of a GetLastError value is used instead:<br>
 Output: p 10. pid=0x378 12b 299<br>
 LastErrorValue: (Win32) 0x12b (299) - Only part of a ReadProcessMemory or WriteProcessMemory request was completed.
 
 #####s?m command
 The s?m command is used by PunkBuster to enumerate all of the loaded modules in the provided pid. If the first request does not contain a pid, it uses the value of the game pid that came from the qc command or the load command. Subsequent requests will return the module number, base address, size of the module and the module path.
 <br>
-Request 1:<br>
+**Request 1:**<br>
 Input: s?m<br>
 Output: m 23Modules for pid 0xfd8 0 <br>
 Note this pid came from a previous qc command. The 0 after the pid is the result of GetLastError (if one occurred it should be non-zero)<br>
 <br>
-Request 2:<br>
+**Request 2:**<br>
 Input: s?m<br>
 Output: m 0. base=0x800000 size=0x1b000 c:\tools\FakeBFP4F.exe <br>
 <br>
 
 #####s?b command
 The s?b command with no parameters returns a list of all memory pages mapped by the provided pid, or the game pid that was sent during the qc or load commands. Each page is returned with various information. The address the page starts at, if it spans page boundaries (will show up enclosed in paranthesis), the page size, and the access permissions of the page.
-<br>Example responses:<br>
+<br>**Example responses:**<br>
 ```
 35. 760000 101000 [C:\GitHub\Sync\idbs\pbcl.dll]
 35. 760000 1000 2
