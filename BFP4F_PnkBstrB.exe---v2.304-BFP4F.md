@@ -506,7 +506,7 @@ Response: lPLFakeBFP4F.exe 1000 0 |813B76C85A3AC9DD17ADBD6DBF64F6A6
 | ??? | ??? | Client | ??? |
 
 ####s sub-commands
-Note that all s sub-commands that contain a '?' utilize yet another cipher. Any data after the ? is to be encrypted with the 'sub-crypt' cipher detailed here TODO PUT HERE.
+Note that all s sub-commands that contain a '?' utilize yet another cipher. Any data after the ? is to be encrypted with the 'sub-crypt' cipher detailed above.
 
 | 's' Sub-Commands | Description  | Sender | Example Command/Response  |
 | :------- |:-------------| :-----| :--------------------------------------------|
