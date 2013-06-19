@@ -520,9 +520,9 @@ Note that all s sub-commands that contain a '?' utilize yet another cipher. Any 
 | ?e | Unknown command | Client | Input: s?e &lt;unk&gt; &lt;unk&gt; &lt;len&gt; &lt;bytes to match?&gt;<br>Output: b<br>x1 cc<br>. |
 | ?c | Unknown command | Client | Input: s?c<br>Output: c |
 | ?f | Dumps an arbitrary range of memory from a non-game non-pnkbstrb.exe process. | Client | Input: s?f&lt;pid_base_16&gt; 4196<br>Output: f...&lt;memory from process&gt;  |
-| ?a | ???? | Client | |
-| ?s | ???? | Client | |
-| ?d | ???? | Client | |
+| ?a | Unknown command that returns data from some global variable. | Client | |
+| ?s | Unknown command that appears to return data that is in the recvbuf | Client | |
+| ?d | Appears to clear the data that is in the recvbuf. | Client | |
 
 #####sc command
 This command is used to extract another key value from PnkBstrB. This key is used for encoding/decoding requests and responses for the s command (and possibly others). See Sub-Crypt Routine (in C#) for more details.
