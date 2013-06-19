@@ -354,7 +354,7 @@ The below table represents all minor commands, these are all encrypted and are a
 | c | Sends game pid, address of suspected hack sigs in the game process, MT init values and more. | Client | Input: qc4&lt;X&gt; &lt;game pid_base16&gt; 599605bc 1f1340e7 45b06266 3e570e22 226f3db1 227a9658 6780 |
 | h | Get a custom md5 hash of physical drives and adapter mac addresses | Client | Input: qh<br>Output: hsaXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX taXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX mXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX |
 | qP | Unknown (possibly) client server heartbeat or validation. See the qqP command section for details. | Client | Input: qqP 0a55613b0d...<br>Output: q&lt;xor encrypted response&gt;&lt;4 bytes&gt; |
-| qM | ??? | Client | ??? |
+| qM | This command appears to create custom hashes of arbitrary modules or ranges of memory with in a module. | Client | Input: qM \FakeBFP4F.exe 1000 0<br>Output: lPLFakeBFP4F.exe 1000 0 &#x7c;813B76C85A3AC9DD17ADBD6DBF64F6A6 |
 
 #####qc
 One of the most important commands that the client sends to the PnkBstrB service. It contains a number of parameters that are used by the service as well as for use in other commands. Of most interest is the second to last parameter which contains the address of the ???. These patterns appear to be changed/updated on a regular basis. The pid parameter sent as a parameter is also used in the Windows ServiceStatus loop, once set, it constantly polls the process by calling OpenProcess(..., game_pid) and verifying it is alive, then immediately calls close handle once complete. If it is closed a variable containing the run state is set to signify the game is no longer running.
@@ -519,7 +519,7 @@ Note that all s sub-commands that contain a '?' utilize yet another cipher. Any 
 | ?n | Unknown command | Client | Input: s?e &lt;unk&gt; &lt;unk&gt; &lt;len&gt; &lt;bytes to match?&gt;<br>Output: b<br>x1 cc<br>. |
 | ?e | Unknown command | Client | Input: s?e &lt;unk&gt; &lt;unk&gt; &lt;len&gt; &lt;bytes to match?&gt;<br>Output: b<br>x1 cc<br>. |
 | ?c | Unknown command | Client | Input: s?c<br>Output: c |
-| ?f | ???? | Client | |
+| ?f | Dumps an arbitrary range of memory from a non-game non-pnkbstrb.exe process. | Client | Input: s?f&lt;pid_base_16&gt; 4196<br>Output: f...&lt;memory from process&gt;  |
 | ?a | ???? | Client | |
 | ?s | ???? | Client | |
 | ?d | ???? | Client | |
@@ -657,3 +657,28 @@ Output: b
 
 #####s?e command
 Unknown command In the format: s?e &lt;unk&gt; &lt;unk&gt; &lt;len&gt; &lt;bytes to match?&gt;
+
+#####s?f command
+This command has two methods of operations. Both versions of the command require that the pid passed as variable not be the game pid or the PnkBstrB.exe service pid. It takes the second parameter and multiplies it by 1024 to create an address that is used as the base address to a call to ReadProcessMemory. For example if you wish to read 1024 bytes at the base address of 0x0040000 you would pass: s?f&lt;pid&gt; 4096. 
+
+The second method of operation allows to read multiple times from the processes main modules base address (which is acquired by a call to GetModuleInformation) incrementing by 1024 bytes each call. For this you need to pass: s?f&lt;pid&gt; :&lt;number of times to read&gt; 0x0. Note you MUST pass 0x[something] for the command to work, it is unclear if this value serves any purpose. 
+
+**Example**
+```
+send: 
+f96C :2 0x0
+recv:
+66 00 00 00 00 00 08 00  00 30 78 00 4D 5A 90 00 f....... .0x.MZ..
+03 00 00 00 04 00 00 00  FF FF 00 00 B8 00 00 00 ........ ........
+00 00 00 00 40 00 00 00  00 00 00 00 00 00 00 00 ....@... ........
+00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00 ........ ........
+00 00 00 00 00 00 00 00  00 01 00 00 0E 1F BA 0E ........ ........
+00 B4 09 CD 21 B8 01 4C  CD 21 54 68 69 73 20 70 ....!..L .!This.p
+72 6F 67 72 61 6D 20 63  61 6E 6E 6F 74 20 62 65 rogram.c annot.be
+20 72 75 6E 20 69 6E 20  44 4F 53 20 6D 6F 64 65 .run.in. DOS.mode
+...
+recv:
+66 01 00 00 00 00 08 00  00 30 78 00 2E 6B 69 64 f....... .0x..kid
+61 74 61 36 00 10 00 00  00 F0 62 00 00 10 00 00 ata6.... ..b.....
+...
+```
