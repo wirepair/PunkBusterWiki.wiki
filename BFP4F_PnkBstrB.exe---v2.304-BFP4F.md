@@ -344,11 +344,14 @@ The below table represents all minor commands, these are all encrypted and are a
 | 1        | Causes PnkBstrB.exe to do ReadProcessMemory with a supplied address to a pointer. | Client | Input: 1&lt;address&gt;<br>Output: 1&lt;encoded data&gt; |
 | a        | Update PnkBstrA.exe | Client | ??? |
 | p        | Pattern command, parameter includes the pattern data. | Client | Input: p&lt;p&gt;...pattern data...&lt;p&gt;<br>Output: Unknown/None. |
-| q        | Command sub-system, deals with initialization values. | Client &amp; Server | (see q sub-command section) |
-| s        | Command sub-system, deals with searching memory. | Client | (see s sub-command section) |
+| q        | Command sub-system, deals with initialization values and hashes. | Client &amp; Server | (see q sub-command section) |
+| s        | Command sub-system, deals with memory info and searching memory. | Client | (see s sub-command section) |
 | u        | Unload PnkBstrB.exe (stops/uninstalls the service)| Client |  Input: u |
 | l        | Load the pnkbstrk.sys driver and install it as a service | Client | Input: l&lt;pid_base10&gt;C:\%USER%\%APPDATA%\Local\PunkBuster\BFP4F\pb\PnkBstrK.sys |
 
+####1 command
+This command takes an address with in the game pid and causes the PnkBstrB service to read a DWORD value from it. It ends up calling pattern related functions.
+ 
 ####q sub-commands
 | 'q' Sub-Commands | Description  | Sender | Example Command/Response  |
 | :------- |:-------------| :-----| :--------------------------------------------|
