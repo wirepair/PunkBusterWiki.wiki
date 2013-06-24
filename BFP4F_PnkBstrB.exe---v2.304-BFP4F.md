@@ -323,6 +323,7 @@ void CustomMD5Init(MD5_CTX *mdContext, int modifier)
 </tr>
 </tbody>
 </table>
+After some initial research, it appears that Even Balance has even published the source to these modifications. You can find their pbmd5 source at: http://www.evenbalance.com/downloads/pbmd5.cpp.
 
 ### Commands
 
@@ -340,11 +341,11 @@ The below table represents all minor commands, these are all encrypted and are a
 #### e sub-commands
 | 'e' Sub-Commands | Description  | Sender | Example Command/Response  |
 | :------- |:-------------| :-----| :--------------------------------------------|
-| 1        | ??? | Client | ??? |
+| 1        | Causes PnkBstrB.exe to do ReadProcessMemory with a supplied address to a pointer. | Client | Input: 1&lt;address&gt;<br>Output: 1&lt;encoded data&gt; |
 | a        | Update PnkBstrA.exe | Client | ??? |
-| p        | ??? | Client | ... |
-| q        | Another command sub-system | Client &amp; Server | ... |
-| s        | Another command sub-system | Client | ... |
+| p        | Pattern command, parameter includes the pattern data. | Client | Input: p&lt;p&gt;...pattern data...&lt;p&gt;<br>Output: Unknown/None. |
+| q        | Command sub-system, deals with initialization values. | Client &amp; Server | (see q sub-command section) |
+| s        | Command sub-system, deals with searching memory. | Client | (see s sub-command section) |
 | u        | Unload PnkBstrB.exe (stops/uninstalls the service)| Client |  Input: u |
 | l        | Load the pnkbstrk.sys driver and install it as a service | Client | Input: l&lt;pid_base10&gt;C:\%USER%\%APPDATA%\Local\PunkBuster\BFP4F\pb\PnkBstrK.sys |
 
@@ -357,7 +358,7 @@ The below table represents all minor commands, these are all encrypted and are a
 | qM | This command appears to create custom hashes of arbitrary modules or ranges of memory with in a module. | Client | Input: qM \FakeBFP4F.exe 1000 0<br>Output: lPLFakeBFP4F.exe 1000 0 &#x7c;813B76C85A3AC9DD17ADBD6DBF64F6A6 |
 
 #####qc
-One of the most important commands that the client sends to the PnkBstrB service. It contains a number of parameters that are used by the service as well as for use in other commands. Of most interest is the second to last parameter which contains the address of the ???. These patterns appear to be changed/updated on a regular basis. The pid parameter sent as a parameter is also used in the Windows ServiceStatus loop, once set, it constantly polls the process by calling OpenProcess(..., game_pid) and verifying it is alive, then immediately calls close handle once complete. If it is closed a variable containing the run state is set to signify the game is no longer running.
+One of the most important commands that the client sends to the PnkBstrB service. It contains a number of parameters that are used by the service directly, as well as indirectly for other commands. Of most interest is the second to last parameter which contains the address of patterns. The pid value sent as a parameter is also used in the Windows ServiceStatus loop, once set, it constantly polls the process by calling OpenProcess(..., game_pid) and verifying it is alive, then immediately calls CloseHandle once complete. If it is closed, a variable containing the run state is set to signify the game is no longer running.
 
 This command also initiates scanning processes. A call from with in the obfuscated code calls EnumProcesses to get a list of currently running processes. After which it loops over each pid attempting to OpenProcess it. If it succeeds, it closes the handle and continues to the next pid. After it has iterated over all processes, it begins looking into each process in more depth.
 
