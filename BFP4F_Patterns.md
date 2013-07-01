@@ -5,11 +5,37 @@ TODO: VALIDATE THESE CLAIMS. These patterns are presumably downloaded during the
 
 ##Pattern Format
 All patterns are formatted in roughly the same manner. First character denotes the pattern type w or W for XXX y or Y for XXX. The second value constitutes some internal code. The third value is the offset in which the pattern will be found at. Fourth is the length, and anything after is the bytecodes that make up the pattern.<br>
+* W or w - Straight byte match, does not contain any wildcard characters. 
+* Y or y - Contains wildcards denoted by *, as well as additional 
+
 **Example:**
 ```
 <p>              w  59002   16a6   16   8b 45 fc f be 8 85 c9 74 3d 8b 55 8 f be 2 8b 4d fc f be 11<p>
 [startpattern][type][code][offset][len] [----------------------------byte codes--------------------][endpattern]
 ```
+
+#### Patterns in Memory
+Once patterns have been sent to the PnkBstrB service and the qqP command has been called by the client, patterns are then (TODO: FIND OUT WHICH) select and copied to a custom structure in memory. This structure looks like:
+```c
+typedef struct _pattern_t {
+    DWORD first_four_bytes;
+    BYTE pattern_byte_length;
+    BYTE type_code;
+    WORD _empty_field;
+    DWORD _empty_field1;
+    DWORD _empty_field2;
+    DWORD unknown_flag;
+    DWORD additional_pattern_offset;
+    DWORD additional_maybe_size;
+    UINT pattern_code;
+    DWORD pattern_offset;
+    DWORD maybe_y_pattern_flag;
+    DWORD _unk8;
+    WORD pattern_data[124];
+} pattern_s;
+```
+Patterns are 
+
 
 ###BFP4F Patterns as of 6/22/2013
 ```
