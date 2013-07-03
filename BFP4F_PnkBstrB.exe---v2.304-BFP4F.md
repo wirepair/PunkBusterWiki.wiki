@@ -520,8 +520,8 @@ Note that all s sub-commands that contain a '?' utilize yet another cipher. Any 
 | ?m | First request returns total number of modules for game process, subsequent requests return module base, size, and path | Client | Input:s?m<br>Output: m 23Modules for pid 0xfd8 0 |
 | ?b | Return or search all memory pages mapped by the target pid. | Client | Input: s?b 4 cc cc cc cc<br> Output: b<br>x4 cc cc cc cc<br>14. 446000(350000) a000 4 {0 0}<br> ^ 44fa18<br> |
 | ?B | Return information on modules that match a provided path | Client | Input:s?B C:\path\<br>Output: 2. 400000 101000 [C:\path\pbcl.dll]... |
-| ?n | Unknown command | Client | Input: s?e &lt;unk&gt; &lt;unk&gt; &lt;len&gt; &lt;bytes to match?&gt;<br>Output: b<br>x1 cc<br>. |
-| ?e | Unknown command | Client | Input: s?e &lt;unk&gt; &lt;unk&gt; &lt;len&gt; &lt;bytes to match?&gt;<br>Output: b<br>x1 cc<br>. |
+| ?n | Appears to be the same as s?b | Client |  |
+| ?e | Returns pages mapped along with module names if they exist | Client | Input: s?e<br>Output: b<br>2. 390000 1f000 [c:\GitHub\Sync\tests\FakeBFP4F\Debug\FakeBFP4F.exe]<br>2. 390000 1000 2<br>. |
 | ?c | Unknown command | Client | Input: s?c<br>Output: c |
 | ?f | Dumps an arbitrary range of memory from a non-game non-pnkbstrb.exe process. | Client | Input: s?f&lt;pid_base_16&gt; 4196<br>Output: f...&lt;memory from process&gt;  |
 | ?a | Returns loaded pattern data. | Client | Input: s?a<br>Output: a \x0a1/22 c7f6c05f ...pattern...<br> |
