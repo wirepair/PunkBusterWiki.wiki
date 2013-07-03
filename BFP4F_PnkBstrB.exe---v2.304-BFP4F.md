@@ -660,7 +660,7 @@ Output: b
 ```
 
 #####s?e command
-Unknown command In the format: s?e &lt;unk&gt; &lt;unk&gt; &lt;len&gt; &lt;bytes to match?&gt;
+Appears to be the same as s?b command.
 
 #####s?f command
 This command has two methods of operations. Both versions of the command require that the pid passed as variable not be the game pid or the PnkBstrB.exe service pid. It takes the second parameter and multiplies it by 1024 to create an address that is used as the base address to a call to ReadProcessMemory. For example if you wish to read 1024 bytes at the base address of 0x0040000 you would pass: s?f&lt;pid&gt; 4096. 
@@ -689,7 +689,8 @@ recv:
 
 #####s?a command
 Once patterns have been loaded, this command can be used to iterate over all of the loaded patterns. This command takes no arguments and returns a buffer of the pattern data.<br>
-after the first newline character, the current pattern out of the total (current/total) count is sent, along with a custom value generated per hash in the obfuscated code / unknown value. The rest of the data is the pattern data. For more information on pattern data, see the [Patterns](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_Patterns) wiki page for more details.
+after the first newline character, the current pattern out of the total (current/total) count is sent, along with a custom value generated per hash in the obfuscated code / unknown value. The rest of the data is the pattern data. For more information on pattern data, see the [Patterns](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_Patterns) wiki page for more details. Repeatedly calling this command will return additional patterns until all patterns have been sent.
+
 Example response:
 ```
 61 20 0A 31 2F 32 32 20  63 37 66 36 63 30 35 66 a..1/22. c7f6c05f
