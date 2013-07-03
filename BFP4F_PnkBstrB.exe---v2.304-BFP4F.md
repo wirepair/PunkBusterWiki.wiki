@@ -1,41 +1,42 @@
 # PnkBstrB
-Unlike PnkBstrA, this service's primary purpose is for interacting with the Operating System and the game which installed it. It is quite invasive as it runs as a SYSTEM level process and contains routines to scan the entire system's available memory. It also employs simple obfuscation techniques to hide strings and API function addresses from memory or static analysis tools. It also contains obfuscated code hidden in the .reloc section of the PnkBstrB.exe executable file.
+Unlike PnkBstrA, this service's primary purpose is for interacting with the Operating System and the game which installed it. The service is a single non-relocatable executable. It is quite invasive as it runs as a SYSTEM level process and contains routines to scan all 32-bit processes memory space. It employs simple obfuscation techniques to hide strings and API function addresses from memory or static analysis tools. It also contains obfuscated code hidden in the .reloc section of the executable.
 
-# High Level View of What PnkBstrB Can and Does
-- Binds to the local interface only.
-- Search all running processes
+## High Level View of What PnkBstrB Can and Does
+- Binds to the local interface only
+- Enumerate all running processes
 - Enumerate all modules and memory pages of every process it can open (32-bit only)
-- Extracts hard drive serial device Id's and Adapter mac addresses, only returns a custom hash of each device, not the actual device Ids themselves.
-- Scans all process's memory
+- Extracts hard drive serial device Id's and Adapter mac addresses, only returns a custom hash of each device, not the actual device Ids themselves
+- Scans all mapped memory pages of all 32-bit processes
 - Extract data from any running process, and return it to calling client. 
 - Search for data in any running process and return it's exact location.
 - Load and execute drivers that are signed with Even Balance's code signing certificate.
-- Search all memory for custom known signatures. See the [Patterns](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_Patterns) page for the list of current patterns.
+- Search memory of any 32-bit process for custom signatures. See the [Patterns](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_Patterns) page for the list of current signatures.
 - Update PnkBstrA.exe provided the exe is signed with Even Balance's code signing certificate.
 - Stop (itself) the PnkBstrB service.
 - Create custom hashes of files and send the hashes back to the client.
-- Communicate with PnkBstrK.sys driver via IOCTLs (32-bit only).
+- Communicate with PnkBstrK.sys driver via IOCTLs (only if running in 32-bit OSs).
 
-# What PnkBstrB Does Not Do
+## What PnkBstrB Does Not Do
 - Communicate directly with Even Balance's servers.
-- Bind its UDP communication socket to any interface.
+- Bind its UDP communication socket to an interface accessible to the network.
 - Read files from the file system and send their contents to the client.
 
-# PnkBstrB Service Details
-Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debugging tricks. Upon service start, it almost immediately jumps into the obfuscated code segment. PnkBstrB starts a binds a UDP socket on port 45301 and waits for commands from the client. If it does not receive commands within a limited time frame, it will exit. This UDP socket is the primary method of communication between the OS and the game client. If the system is not 64 bit, it will load and additional PnkBstrK.sys driver, setup a named pipe for communications and pass certain messages from the game client to the driver via IOCTLs. 
+## PnkBstrB Service Details
+Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debugging tricks. Upon service start, it immediately jumps into the obfuscated code segment. PnkBstrB starts and binds a UDP socket on port 45301 and waits for commands from the client. If it does not receive commands within a limited time frame, it will exit. This UDP socket is the primary method of communication between the OS and the game client. If the system is running a 32-bit OS, it will load and an additional driver PnkBstrK.sys, create a named pipe for communications and pass certain messages from the game client to the driver via IOCTLs. 
 
 ## PnkBstrB Anti-Analysis Tricks
 
 ### Code Obfuscation
-It is unknown if Even Balance implemented their own code obfuscation. Most 'sensitive' operations of PnkBstrB are done with in this segment of code. It is located in the .data and .reloc sections of the executable. It appears to have a custom command system where prior to calling into the obfuscated code, a specific value is pushed and then it jmp's into the obfuscated segment. 
+It is assumed that Even Balance implemented their own code obfuscation. A significant number of sensitive operations executed by PnkBstrB are done with in this segment of code. It is located in the .data and .reloc sections of the executable. It appears to have a custom command system where prior to calling into the obfuscated code, a specific value is pushed and then it jmp's into the obfuscated segment. 
 
 ![Obfuscated Commands](images/obfusc_jmp_commands.png)
 
 #### Initial instructions
-While the obfuscated code has not been fully analyzed, a method of logging writes and calls was used instead. This gives us enough information to understand what actions are being taken by the obfuscated blocks without fully understanding them. The [Ninko](https://github.com/wirepair/Ninko) PIN tool was developed to watch for any writes to the data section, as well as any calls that are made from within the obfuscated code range, located between (0x0042E330-0x00443E78) to the outside, non-obfuscated code. 
+While the obfuscated code has not been fully analyzed, a method of logging all writes and calls to give an idea of what functionality is executed. Using this method, enough information is gleaned to understand what actions are being taken by the obfuscated blocks without fully reverse engineering them. The [Ninko](https://github.com/wirepair/Ninko) PIN tool was developed to watch for any writes to the data section, as well as any calls that are made from within the obfuscated code range, located between (0x0042E330-0x00443E78) to the outside, non-obfuscated code. 
 
-Note that the obfuscated code 'calls' functions by pushing the address of the function to call on to the stack and then uses the 'ret' instruction to transfer execution flow.
+Note that the obfuscated code 'calls' functions by pushing the address of the function to call on to the stack then uses the 'ret' instruction to transfer execution flow.
 
+The startup process is as follows:
 1. Call GetTickCount()
 2. Call srand()
   1. This will be the function pointer xor key.
@@ -86,18 +87,18 @@ Note that the obfuscated code 'calls' functions by pushing the address of the fu
 42. Call .text:00415606 - which does inet_addr()
 43. Call .text:00415630 - which does bind()
 44. Call .text:0040112b - which sets ioctlsocket
-45. Call .text:00414101 - which sets registry keys for the service and generates the session key, or nonce for pbcl communications.
+45. Call .text:00414101 - which sets registry keys for the service and generates the session key, or nonce value used in communicating with the pbcl.dll.
 
-Enter Loop which continuely calls:
+Finally, it enters a loop which continually calls:
 GetCurrentProcess, GetPriorityClass, GetCurrentThread, GetThreadPriority, .text:004120db (which returns 1)
 
-It will continue to loop until a command packet is received. If it does not receive any communications after a certain number of seconds elapse, it will delete the service and exit.
+It will continue to loop until a command packet containing the game pid is received. If it does not receive any communications after a certain number of seconds elapse, it will delete the service and exit.
 
 ### String Obfuscation
-Strings in PnkBstrB are encoded by using an xor key made up of five bytes. Each byte of this key is (seemingly?) randomly chosen for each string. The bytes for version 1036 can be found at: 00423044-00423048.
+Strings in PnkBstrB are encoded by using an xor key made up of five bytes. Each byte of this key is seemingly randomly chosen for each string. The bytes for version 2.304 can be found at: 00423044-00423048.
 ![String Decoder Bytes](images/pnkbstrb_string_obfusc_key.png)
  
-Each string is given it's own function which the application calls, then gets a pointer to the decoded string upon return. By using the below IDA script it is possible to automate PnkDecode to load the exe as a library, call the functions and decode the strings. Note that PnkBstrB is non-relocatable so it must be loaded at the base address of 0x00400000.
+Each string is given its own function which the application calls, then gets a pointer to the decoded string upon return. By using the below IDA script it is possible to automate PnkDecode to load the exe as a library, call the functions and decode the strings. Note that PnkBstrB is non-relocatable so it must be loaded at the base address of 0x00400000 (hence the loop).
 ```python
 #!/usr/bin/env python
 import subprocess
@@ -135,7 +136,7 @@ When done, the IDA script will automatically comment the function as seen here:
 ![String Decoder Bytes](images/xor_sleep.png)
 
 ### Function Pointer Obfuscation
-A significant amount of 'sensitive' functions are dynamically resolved by using LoadLibrary and GetProcAddress. Additionally, these look ups are called from with in the obfuscated code block found in the .reloc section. Every time the application starts, a random number is generated by using GetTickCount() as the seed. The result of a call from srand is stored is stored at 0x0042858C and used as the function xor key for encrypting/decrypting function pointers. After these functions are looked up, they are immediately xor'd with the key that was generated, storing the result as variables in two areas of the .data section. Prior to calling the function they are un-xor'd called, then re-xor'd. Here is an example of a call to the CloseHandle Win32API function.
+A significant amount of 'sensitive' functions are dynamically resolved by using LoadLibrary and GetProcAddress. Additionally, these look ups are called from with in the obfuscated code block found in the .reloc section. Every time the application starts, a random number is generated by using GetTickCount() as the seed. The result of the call from srand is stored is stored at 0x0042858C and used as the function xor key for encrypting/decrypting function pointers. After these functions are looked up, they are immediately xor'd with the key that was generated, storing the result as variables in two areas of the .data section. Prior to calling the function they are un-xor'd called, then re-xor'd. Here is an example of a call to the CloseHandle Win32API function.
 
 ![CloseHandle xor Call](images/xor_func_ptr.png)
 
@@ -143,7 +144,7 @@ List of obfuscated function pointers:
 * .data:00428D3C     [LoadLibrary](http://msdn.microsoft.com/en-us/library/windows/desktop/ms684175(v=vs.85\).aspx)
 * .data:00428D40     [GetProcAddress](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683212(v=vs.85\).aspx)
 * .data:00428D44     [Sleep](http://msdn.microsoft.com/en-us/library/windows/desktop/ms686298(v=vs.85\).aspx)
-* .data:00428D48     [IsWow64Process](http://msdn.microsoft.com/en-us/library/windows/desktop/ms684139(v=vs.85\).aspx) - Only called from obfuscated code
+* .data:00428D48     [IsWow64Process](http://msdn.microsoft.com/en-us/library/windows/desktop/ms684139(v=vs.85\).aspx) 
 * .data:00428D4C     [VirtualQueryEx](http://msdn.microsoft.com/en-us/library/windows/desktop/aa366907(v=vs.85\).aspx)
 * .data:00428D50     [CloseHandle](http://msdn.microsoft.com/en-us/library/windows/desktop/ms724211(v=vs.85\).aspx)
 * .data:00428D54     [OpenProcess](http://msdn.microsoft.com/en-us/library/windows/desktop/ms684320(v=vs.85\).aspx)
@@ -162,7 +163,7 @@ List of obfuscated function pointers:
 * .data:0042E05C     [GetModuleInformation](http://msdn.microsoft.com/en-us/library/windows/desktop/ms683201(v=vs.85\).aspx)
 
 ### Protocol Communication 
-Similar to PnkBstrA.exe, all commands are null terminated strings. However, PnkBstrB.exe utilizes a session id and is appended to the command character prior to the command arguments. An example packet dump of some commands can be seen here (note the 'e' command is the decrypted result):
+Similar to PnkBstrA.exe, all commands are null terminated strings sent over UDP. However, PnkBstrB.exe utilizes a session id and is appended to the command character prior to the command arguments. An example packet dump of some commands can be seen here (note the 'e' command is the decrypted result):
 ```
 ====client.0====
 61 62 31 65 61 65 64 61  39 00             ab1eaeda 9.
@@ -186,17 +187,17 @@ Similar to PnkBstrA.exe, all commands are null terminated strings. However, PnkB
 50 6E 6B 42 73 74 72 4B  2E 73 79 73 00       PnkBstrK .sys.
 ```
 
-When communications are first established between the pbcl.dll module and PnkBstrB an initial handshake value (which changes for each version) is passed from the client to the server. For v2.304 BFP4F the initial value is b1eaeda9. This value is sent along in the 'a' command. The server then responds with a session id / nonce value which both will use for encrypting transmissions. This nonce is generated from the routine found at .text:00414101 using [Mersenne Twister](http://en.wikipedia.org/wiki/Mersenne_twister) with GetTickCount() as the seed value.
+When communications are first established between the pbcl.dll module and PnkBstrB, an initial handshake value (which changes for each version) is passed from the client to the server. For v2.304 BFP4F the initial value is b1eaeda9. This value is sent along in the 'a' command. The server then responds with a session id / nonce value which both will use for encrypting transmissions. This nonce is generated from the routine found at .text:00414101 using [Mersenne Twister](http://en.wikipedia.org/wiki/Mersenne_twister) with GetTickCount() as the seed value.
 
 The client reads in this nonce value and runs it through the following equation: 
 ```c
 DWORD response = 0x6EA383A * nonce - 0x270B0FC1;
 ```
 
-The client will then respond to the server with the 'h' command, requesting a hash from the server using the result from the above equation. Provided the client's response is valid, it proceeds to generate a hash. For generating the hash, the following algorithm is used:
+The client will then respond to the server with the 'h' command, requesting a hash from the server using the result from the above equation. Provided the client's response is valid, it proceeds to generate a session hash. For generating the hash, the following algorithm is used:
 ```c
-DWORD val = 0x24A7AC37 - 0x345A59E0 * *(_DWORD *)nonce;
-global_randop = 0x24A7AC37 - 0x345A59E0 * *(_DWORD *)rand_number_session_key;
+DWORD val = 0x24A7AC37 - 0x345A59E0 * nonce;
+global_randop = 0x24A7AC37 - 0x345A59E0 * rand_number_session_key;
 pb_strcpy_with_itoa(&buf, 200, 0xCBA5A620);
 pb_strcpy_with_itoa(&buf, 200, val);
 pb_strcpy_with_itoa(&buf, 200, 0x24A7AC37);
@@ -222,7 +223,7 @@ These ciphers use simple addition, subtraction, multiplication, and division ope
 
 At first it was assumed since the algorithms look different that they were calculating differently. It turns out both algorithms shown below result in the same plaintext to ciphertext translations.
 
-#### Server and Client Encryption/Decryption Routine (in C)
+#### (1) Server and Client Encryption/Decryption Routine (in C)
 ```c
 rand_number_session_key = MT(GetTickCount());
 gRandop = 0x24A7AC37 - 0x345A59E0 * rand_number_session_key;
@@ -247,7 +248,7 @@ for (idx = 0; idx < buf_len; idx++)
 }
 ```
 
-#### Server and Client Encryption/Decryption Routine (in C)
+#### (2) Server and Client Encryption/Decryption Routine (in C)
 ```c
 rand_number_session_key = MT(GetTickCount());
 gRandop = 0x24A7AC37 - 0x345A59E0 * rand_number_session_key;
@@ -275,7 +276,7 @@ for (idx = 0; idx < buf_len; idx++)
 ```
 
 #### Sub-Crypt Routine (in C#)
-This routine is used for encoding and decoding various s sub commands (and possibly others). PunkBuster encapsulates commands in two different ciphers. The key is retrieved by the client by calling the 'sc' command. The response is a DWORD value that needs to be added to the length of the data to be encoded/decoded.
+This routine is used for encoding and decoding various s sub commands. The key is retrieved by the client by calling the 'sc' command. The response is a DWORD value that needs to be added to the length of the data to be encoded/decoded.
 ```C#
         protected UInt32 sub_key = ...sc command response dword...
         public byte[] sub_crypt(byte[] input, int length)
@@ -343,7 +344,9 @@ void CustomMD5Init(MD5_CTX *mdContext, int modifier)
 </tr>
 </tbody>
 </table>
-After some initial research, it appears that Even Balance has even published the source to these modifications. You can find their pbmd5 source at: http://www.evenbalance.com/downloads/pbmd5.cpp.
+After doing some initial research, it appears that Even Balance has published the source to these modifications. You can find their pbmd5 source at: http://www.evenbalance.com/downloads/pbmd5.cpp. Note that certain command responses are hashed with different modifiers.
+
+TODO: Add which modifiers are used in which responses.
 
 ### Commands
 
@@ -370,7 +373,7 @@ The below table represents all minor commands, these are all encrypted and are a
 | l        | Load the pnkbstrk.sys driver and install it as a service | Client | Input: l&lt;pid_base10&gt;C:\%USER%\%APPDATA%\Local\PunkBuster\BFP4F\pb\PnkBstrK.sys |
 
 ####1 command
-This command takes an address with in the game pid and causes the PnkBstrB service to read a DWORD value from it. It ends up calling pattern related functions.
+This command takes an address with in the game pid and causes the PnkBstrB service to read a DWORD value from it using ReadProcessMemory. 
  
 ####q sub-commands
 | 'q' Sub-Commands | Description  | Sender | Example Command/Response  |
@@ -381,20 +384,22 @@ This command takes an address with in the game pid and causes the PnkBstrB servi
 | qM | This command appears to create custom hashes of arbitrary modules or ranges of memory with in a module. | Client | Input: qM \FakeBFP4F.exe 1000 0<br>Output: lPLFakeBFP4F.exe 1000 0 &#x7c;813B76C85A3AC9DD17ADBD6DBF64F6A6 |
 
 #####qc
-One of the most important commands that the client sends to the PnkBstrB service. It contains a number of parameters that are used by the service directly, as well as indirectly for other commands. Of most interest is the second to last parameter which contains the address of patterns. The pid value sent as a parameter is also used in the Windows ServiceStatus loop, once set, it constantly polls the process by calling OpenProcess(..., game_pid) and verifying it is alive, then immediately calls CloseHandle once complete. If it is closed, a variable containing the run state is set to signify the game is no longer running.
+One of the most important commands that the client sends to the PnkBstrB service. It contains a number of parameters that are used by the service directly, as well as indirectly for other commands. Of most interest is the second to last parameter which contains the address of patterns. 
 
-This command also initiates scanning processes. A call from with in the obfuscated code calls EnumProcesses to get a list of currently running processes. After which it loops over each pid attempting to OpenProcess it. If it succeeds, it closes the handle and continues to the next pid. After it has iterated over all processes, it begins looking into each process in more depth.
+The pid value sent as a parameter is also used in the Windows ServiceStatus loop, once set, it constantly polls the process by calling OpenProcess(..., game_pid) and verifying it is alive, then immediately calls CloseHandle once complete. If the process is closed, a variable containing the run state is set to signify the game is no longer running and that the service should unload itself.
+
+The qc command also initiates scanning processes. A call from within the obfuscated code calls EnumProcesses to get a list of currently running processes. After which it loops over each pid attempting to OpenProcess it. If it succeeds, it closes the handle and continues to the next pid. After it has iterated over all processes, it begins looking into each process in more depth.
 
 OpenProcess is called to get a handle to each previously successfully opened process. It calls EnumProcessModules and VirtualQueryEx for each process that was successfully opened. During testing it appears if these calls fail, it will move on to scanning the game process's memory. 
 
-First it gets a handle to the game pid, then gets an address of a page of memory by calling VirtualQueryEx. For each page of memory it is able to open, it will call ReadProcessMemory reading 4096 bytes and then jumps into obfuscated code. It continues to do this for all available memory of the game process, incrementing by 4096 bytes for each read. TODO: Document what it does after it reads. 
+First it gets a handle to the game pid by calling OpenProcess, then gets an address of a page of memory by calling VirtualQueryEx. For each page of memory it is able to open, it will call ReadProcessMemory reading 4096 bytes and then jumping into obfuscated code. It continues to do this for all available memory of the game process, incrementing by 4096 bytes for each read.  
   
 Given the request of:
 qc45 c6c 599605bc 1f1340e7 45b06266 3e570e22 226f3db1 227a9658 6a80
 
 * 45 - The number of patterns (base 16) that exist at 227a9658 (2nd to last parameter value). 
 * c6c - Game pid in base 16
-* 599605bc = Appears to be a random value for modifying various Mersenne Twister values.
+* 599605bc = Appears to be a random value for modifying various Mersenne Twister values used in the p command and potentially other areas.
 * 1f1340e7 = Unknown random number generated by client.
 * 45b06266 = Random number generated by client used in generating the encrypted qqP value response.
 * 3e570e22 = Unknown random number generated by client.
@@ -411,7 +416,7 @@ The qh command is used for extracting the hard drive device ids and network inte
 #####qqP
 At this time the purpose of this command is unknown. It is hypothesized that it is used as some sort of heartbeat or client side validation that the server is legitimate. The value used in this command is a number of varying hex strings. 
 <br>
-Sample qqP values seen during analysis:
+qqP values seen during analysis:
 - 0a329766c2df69a71c3b32ac27abd9cd2de50082202eff40ad198e29446003dce543fe59017e8b04251102835a3e0de2f5c<br>7b86bacb24dbe7f436cdbaf0f1526f643b6545410d7440e39a26de3c45760d9f5961d286c5f168f3516d50ea86166e76f4c1cdc<br>9621adf367801f708269aaf5e73b0b8805ae488362b6b1962896bedd7314e1542e4b18eb6c38f7da0ba10edbfff9e00092e8a08<br>0886e7512c0d126c5b1cfb9e2ec6b720971e2f13ab0f142d93998bd8c12190c5f91363b9c6bf594e3a39ab73484c9a4ec9e82b2<br>c33421aac93b618df0b43f5a579fde2b10f050d7
 - 0abd1ad4659f2469decaf29ae39a914abe5fd63ee0f0c6006ce94ed5f620c189a503ad19b33f4bbedcd1b5402afcc9aeb28<br>788056272f15849dd2bbf56cefbcec11654142abe9a1dbbff8707a6a6f11ebc8f46eed02036b05816be89f450263a95331dc99f<br>7bbb66b30b1ae90a262968a8a709d648b46f085320766357e858a38d3dc4ab04f8f3beab2fe9b7a3d561bca1bfc4a0c052a0603<br>a4a2e2dbe8a7de085557c8f93865030a347b08f1360991a92d76b8a38dcc7c21f47e605362ac5
 - 0a55613b0d1398a54df943a825d7048afe9f1780203008409d188e184460f3dce542ef59f37a8b03151100845a420ae2f7d<br>bb859a8b23bac7f325bdba91e1520f143aa445414db44113aa25ee4c44660d9e6841d275c5f06883514cc0ea76166ec6e4c1ddc<br>960fb0f3556a1f616f69a9e5e73e0988f6a748835db69f96289cd1cd8a18e15a423308fb592607c207b7eadd11e0d70085e0b07<br>7757e6f0fd0bd20c595bcc3bcd9914cf897cae34c8ced53c12baca58c38070c757d3a51
@@ -460,7 +465,7 @@ B6 F6 DA 72 8F 8F 62 47  9C BC 69 74 2A AD A5 E8 ...r..bG ..it*...
 4C 6C 1C 27 29 4A 33 22  A4               Ll.')J3" .
 ```
 
-To decode the ciphertext iterate over the output and un-xor it with the input. Take care to remove the initial 'q' (0x71) character otherwise it will not decode properly. Also note this will not handle the trailing four bytes.
+To decode the ciphertext, iterate over the output and un-xor it with the input. Take care to remove the initial 'q' (0x71) character otherwise it will not decode properly. Also note this will not handle the trailing four bytes.
 ```python
 
 resp = "\x3E\xFD\xEC\x19\x69\x47\x47\x67\x52\xD9\x3F\xF4\x28\x3D\x26\x1F\x47\x20\x4B\x30\x4D\xCA\x81\xB3\x23\xF2\x10\x9B\xCE\xAE\x87\xEF\x4A\x65\x09\x55\x11\x3F\xCF\x89\x44\xF5\xF2\x4A\xFF\x2E\xA9\xB1\x43\x9D\x67\xD6\xB7\xC0\x1D\x67\xE4\x22\xB1\xC9\x11\x50\x82\xDB\xAD\xF3\x46\xC5\x88\xB7\x12\x00\x69\xC6\x26\x1A\x5F\xEF\x32\x79\x95\x62\x4C\x15\xAF\x4F\x9E\xF7\xA8\xD4\x76\xB5\x94\x0F\xBE\xAD\x79\xEC\x6F\x16\xCA\xF2\x4F\xAD\x74\xE3\x42\x2D\xDC\x0D\x7B\xF3\xBD\x15\x24\xB7\x6E\x0C\x3C\x29\x7E\x8E\xDA\xE6\xB9\x3F\x4D\x49\x20\x3E\xE7\x59\x6E\x64\x4B\x1E\x08\x77\x62\x28\xF9\xF2\xEB\xF0\xA1\x95\xA4\x85\x3F\xFF\x68\x54\x93\x57\x42\x51\x0B\xB8\xC7\x2B\x3E\x9C\xBE\xA1\x13\xBE\xDC\x80\x9C\xF2\x7D\x9A\x35\x0C\xE4\xC9\x91\x33\x6E\x80\xFE\x2B\xE1\x79\x0A\xEA\xAF\x23\xE9\xD0\xD0\x74\x2D\x8E\x1E\x15\x61\xC7\x7B\xB9\x33\x6D\xA5\x0A\xEB\xC2\xD8\xCA\x18\x23\x05\x1A\xF1\x36\xF4\x6F\x19\xE3\x8D\x2C\x18\x3F\x4E\xD9\xC6\xE0\xD6\xBF\x45\x6B\x70\xF7\xFE\x67\xA7\x61\x65\x7F\x1D\xFE\x03\x3B\xD9\x29\x0F\x4E\x50\x30\xCC\x9C\xD0\xF9\x40\xA7\xEA\xD8\x0B\xA6\xD8\x08\x79\xB4\xCB\x04\xC1\x10\xCB\x56\xD3\x1B\x8C\x65\x73\x68\xF0\x7B\x81\x7D\x72\x0C\x04\xD8\xDD\x89\x6C\x4A\xBC\x9F\xC8\x15\x90\x3F\xBD\xC8\x36\x37\xE2\x2A\xD4\x2F\xD8\x2C\x41\x84\xC3\x12\x89\xD5\x9F\x72\xD9\x6A\x07\xB9\x24\x33\x9C\x99\x7A\x15\xD6\xA8\x99\x32\xF7\xDB\x4B\xE6\xEE\xEB\xE0\x1F\xFD\x6E\x75\x12\xDF\x27\x0F\xB9\x1C\x53\xE1\x0C\x9B\xE3\x0A\x81\xBA\x73\xFC\xB6\xF6\xDA\x72\x8F\x8F\x62\x47\x9C\xBC\x69\x74\x2A\xAD\xA5\xE8\x2D\x53\x1D\xBA\x8D\xE9\x54\x61\x9C\x4F\x66\x13\x0D\x0F\xA0\xCD\x4C\x6C\x1C\x27\x29\x4A\x33\x22\xA4"
@@ -489,7 +494,7 @@ q P   1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 
 ```
 
 #####qqM command
-This command appears to create hashes of arbitrary modules or ranges of memory with in a module. The response data is encrypted in the same manner as the qqP command. <br>
+This command creates hashes of arbitrary modules or ranges of memory with in a module. The response data is encrypted in the same manner as the qqP command. <br>
 Example request: 
 qqM * 1000 0 :<br>
 Would result in the following to occur:
