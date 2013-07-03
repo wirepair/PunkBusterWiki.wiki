@@ -1,6 +1,26 @@
 # PnkBstrB
 Unlike PnkBstrA, this service's primary purpose is for interacting with the Operating System and the game which installed it. It is quite invasive as it runs as a SYSTEM level process and contains routines to scan the entire system's available memory. It also employs simple obfuscation techniques to hide strings and API function addresses from memory or static analysis tools. It also contains obfuscated code hidden in the .reloc section of the PnkBstrB.exe executable file.
 
+# High Level View of What PnkBstrB Can and Does
+- Binds to the local interface only.
+- Search all running processes
+- Enumerate all modules and memory pages of every process it can open (32-bit only)
+- Extracts hard drive serial device Id's and Adapter mac addresses, only returns a custom hash of each device, not the actual device Ids themselves.
+- Scans all process's memory
+- Extract data from any running process, and return it to calling client. 
+- Search for data in any running process and return it's exact location.
+- Load and execute drivers that are signed with Even Balance's code signing certificate.
+- Search all memory for custom known signatures. See the [Patterns](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_Patterns) page for the list of current patterns.
+- Update PnkBstrA.exe provided the exe is signed with Even Balance's code signing certificate.
+- Stop (itself) the PnkBstrB service.
+- Create custom hashes of files and send the hashes back to the client.
+- Communicate with PnkBstrK.sys driver via IOCTLs (32-bit only).
+
+# What PnkBstrB Does Not Do
+- Communicate directly with Even Balance's servers.
+- Bind its UDP communication socket to any interface.
+- Read files from the file system and send their contents to the client.
+
 # PnkBstrB Service Details
 Unlike PnkBstrA which is completely unprotected, PnkBstrB employs many anti-debugging tricks. Upon service start, it almost immediately jumps into the obfuscated code segment. PnkBstrB starts a binds a UDP socket on port 45301 and waits for commands from the client. If it does not receive commands within a limited time frame, it will exit. This UDP socket is the primary method of communication between the OS and the game client. If the system is not 64 bit, it will load and additional PnkBstrK.sys driver, setup a named pipe for communications and pass certain messages from the game client to the driver via IOCTLs. 
 
@@ -469,18 +489,21 @@ q P   1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 
 ```
 
 #####qqM command
-This command appears to create hashes of arbitrary modules or ranges of memory with in a module. The response data is encrypted in the same manner as the qqP command. 
-If sent: qqM * 1000 0 :
-Calls EnumProcessModules
-Calls GetModuleInformation
-Calls ReadProcessMemory 3 times, 65536 bytes then 8208 bytes, then 760 bytes.
-Creates hash of the data and sends back the response.
+This command appears to create hashes of arbitrary modules or ranges of memory with in a module. The response data is encrypted in the same manner as the qqP command. <br>
+Example request: 
+qqM * 1000 0 :<br>
+Would result in the following to occur:
+- Call EnumProcessModules<br>
+- Call GetModuleInformation<br>
+- Call ReadProcessMemory 3 times, 65536 bytes then 8208 bytes, then 760 bytes.<br>
+- Creates hash of the data and sends back the response.<br>
 
-If sent: qqM \RendDX9.dll 1000 0:
-Calls EnumProcessModules
-Calls GetModuleFileNameExA (on all modules)
-Calls GetModuleInformation (on RendDX9.dll, provided it is loaded).
-Gets base address, calls ReadProcessMemory of that module, creates hash and sends back a response.
+Example request with file:
+qqM \RendDX9.dll 1000 0:<br>
+- Call EnumProcessModules
+- Call GetModuleFileNameExA (on all modules)
+- Call GetModuleInformation (on RendDX9.dll, provided it is loaded).
+- Gets base address, calls ReadProcessMemory of that module, creates hash and sends back a response.
 
 To decode the qqM data, it is possible to re-use the xor key stream from a qqP command. First send a qqP command with a long string to create a sufficient number of key bytes. Then xor each byte of the qqM response against it. It does appear however that the first three bytes of the response are an incorrect decoding. TODO: Work must be done to figure out why these bytes come back differently.
 <br>
