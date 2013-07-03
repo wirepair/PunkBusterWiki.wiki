@@ -530,7 +530,7 @@ Response: lPLFakeBFP4F.exe 1000 0 |813B76C85A3AC9DD17ADBD6DBF64F6A6
 ####p sub-commands
 | 'p' Sub-Commands | Description  | Sender | Example Command/Response  |
 | :------- |:-------------| :-----| :--------------------------------------------|
-| ??? | ??? | Client | ??? |
+| p | Adds a pattern to the pattern list already loaded. Also responds with any pattern matches (if a match occured, otherwise it does not respond) encrypted using Mersenne Twister with custom initialization value sent in qc command. | Client | Input: p&lt;p&gt; w 59002 1000 16 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41&lt;p&gt;<br>Output: i(MT encrypted)<pattern code if matched>-unknown identifier |
 
 ####s sub-commands
 Note that all s sub-commands that contain a '?' utilize yet another cipher. Any data after the ? is to be encrypted with the 'sub-crypt' cipher detailed above.
