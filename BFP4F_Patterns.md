@@ -34,7 +34,10 @@ typedef struct _pattern_t {
     WORD pattern_data[124];
 } pattern_s;
 ```
-Patterns are 
+In version 2304 of PnkBstrB.exe memory of a selected pid is read using a ReadProcessMemory call at .text:004131DC. Once the data from the remote process exists in PnkBstrB, the function at .text:004124D3 is used to compare bytes from the process's data with the internal list of pattern structures.
+
+The first four bytes of the pattern are xor'd together to create an index to an unknown mapping. Only if the data at this index is null will the pattern be considered 'matched'.
+
 
 
 ###BFP4F Patterns as of 6/22/2013
