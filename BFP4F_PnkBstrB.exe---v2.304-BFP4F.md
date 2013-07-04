@@ -537,6 +537,19 @@ Response: lPLFakeBFP4F.exe 1000 0 |813B76C85A3AC9DD17ADBD6DBF64F6A6
 | :------- |:-------------| :-----| :--------------------------------------------|
 | p | Adds a pattern to the pattern list already loaded. Also responds with any pattern matches (if a match occured, otherwise it does not respond) encrypted using Mersenne Twister with custom initialization value sent in qc command. | Client | Input: p&lt;p&gt; w 59002 1000 16 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41&lt;p&gt;<br>Output: i(MT encrypted)<pattern code if matched>-unknown identifier |
 
+#####p command
+This command can be either sent with a pattern or just the p character string. If a pattern has been found it will respond with the pattern code along with an address near the pattern. It is unknown why it does not respond with the direct address the pattern was matched at.
+
+The function at .text:00406A73 encrypts the matched pattern response using a modified Mersenne Twister algorithm to xor each byte of the response buffer (which can be found in the eax register).
+
+Example (with recv data decrypted), note that the pattern actually resides at 0x003D580C yet the second field (after the -) is off by +0x1cca bytes.
+```
+pattern: <p>Y 80555 1000 30 89 44 24 74 89 44 24 6c 89 74 24 5c 8b b 8b 41 40 56 53 ff d0 8b d * * * * 8b 11 8b 82 a8 0 0 0 8b 4d 8 57 89 41 8 ff 15 +1c52,1000 * * *<p>
+
+send: p\0
+recv: 80555 -3D74D6\0
+```
+
 ####s sub-commands
 Note that all s sub-commands that contain a '?' utilize yet another cipher. Any data after the ? is to be encrypted with the 'sub-crypt' cipher detailed above.
 
@@ -577,11 +590,11 @@ v 1590 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0
 #####s?p command
 The s?p command is used for gaining the entire system's list of current running PIDs. The first command is used to get the number of processes. Subsequent requests will force PnkBstrB to return various information about the process, such as the executable name, size of the image and the pid.
 
-**Request 1:**<br>
+Request 1:<br>
 Input: s?p<br>
 Output: p pids=136<br>
 <br>
-**Request 2:**<br>
+Request 2:<br>
 Input: s?p<br>
 Output: p 9. pid=0x34c 63000 C:\Program Files (x86)\NVIDIA Corporation\3D Vision\nvSCPAPISvr.exe
 
@@ -695,7 +708,7 @@ This command has two methods of operations. Both versions of the command require
 
 The second method of operation allows to read multiple times from the processes main modules base address (which is acquired by a call to GetModuleInformation) incrementing by 1024 bytes each call. For this you need to pass: s?f&lt;pid&gt; :&lt;number of times to read&gt; 0x0. Note you MUST pass 0x[something] for the command to work, it is unclear if this value serves any purpose. 
 
-**Example**
+Example:
 ```
 send: 
 f96C :2 0x0
