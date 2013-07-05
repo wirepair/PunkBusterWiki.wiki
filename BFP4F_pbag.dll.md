@@ -1,21 +1,23 @@
 #pbag.dll details
 pbag.dll is a supporting dll that is loaded by pbcl.dll. It contains a single export function 'a' which is called by sending various codes and parameters. The function prototype for a is:
 ```c
-typedef int (__cdecl *fptr_a)(int *server_cli_flag, int op_code, char *ptr_or_null, int *pointer);
+typedef int (__cdecl *fptr_a)(int *server_cli_flag, int op_code, char *ptr_or_null, char *pointer);
 ```
 
 ###op_code values 
 These determine what code paths are expected to be called. It can be one of the following values:
-- 83 - Returns the pointer at base+0xb048.
-- 1 - clears any data that resides in two arrays at base+0xe6d8 and base+e648, both arrays of 0x90 bytes.
-- 77 - Returns the version information, as of July 5th, it will return 1377.
-- 82 - Returns the value located at base+0xB04C, as of July 5th, this value is 0x50.
-- 81 - Sets base+0xE644 to the fourth arg (pointer), and returns 0.
-- 84 - Returns the value at base+0xb044 which is 2.
-- 85 - Returns the address of base+0xB050.
+- 83 - Returns the pointer at base+0xb048
+- 1 - clears any data that resides in two arrays at base+0xe6d8 and base+e648, both arrays of 0x90 bytes
+- 77 - Returns the version information, as of July 5th, it will return 1377
+- 82 - Returns the value located at base+0xB04C, as of July 5th, this value is 0x50
+- 81 - Sets base+0xE644 to the fourth arg (pointer), and returns 0
+- 84 - Returns the value at base+0xb044 which is 2
+- 85 - Returns the address of base+0xB050
 - 181 - Returns 30000
 - 182 - Returns 20000
 - 183 - Returns 5000
+- 0x2712 - Calls additional functions (see op_code 0x2712 section for more details)
+- 0x2711 - Calls additional functions (see op_code 0x2711 section for more details)
 
 ###server or client flag
 If being called by server code, the server_cli_flag parameter is set to: 0x357AFE48. It being called by client code, it is set to: 0x264B8BD3. These values come from verifying the supplied value xor'd with 0x98757E4B for server equals 0xAD0F8003 and 0x1357F880 for client equals 0x351C7353. If either of these do not match an error (INVALID_PARAMETER) string is returned.
@@ -33,4 +35,16 @@ if ( !is_server_or_client )
 
 These values are important as they will determine which additional functions will be called and which parameters are necessary or not.
 
-For example, if calling fptr_a(
+Only 'server' commands take the third argument (ptr_or_null). If an attempt is made to call this export with the client flag set and with ptr data it will return a string of "INVALID_PARAMETER (CL)". If the server flag is set and called without the ptr set, it will return a string of "INVALID_PARAMETER (SV)".
+
+## op_code 0x2712
+If this op_code is called with the server_cli_flag set to the server, that means the ptr_or_null must also be set. In which case the ptr_or_null will be set to "FINISHED", in which case the export will return "FINISHED", otherwise it will return "10003".
+
+If called with the client flag set, it will call an additional function which it generates a string, calculates an offset from the fourth parameter (pointer) and calls it.
+
+The string created depends on the fourth parameter that was passed. if 'w' or 'W' was passed, it will create the string: "PB_A10002 FINISHED". Then attempt to call the address from the stack with the parameters of (len_of_str, string). 
+
+if 'w' is not passed, then the string will equal: "PB_A10002 V10007 FINISHED", again conducting the same calculation.
+
+
+## op_code 0x2711
