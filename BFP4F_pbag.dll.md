@@ -1,14 +1,14 @@
 #pbag.dll details
 pbag.dll is a supporting dll that is loaded by pbcl.dll. It contains a single export function 'a' which is called by sending various codes and parameters. The function prototype for a is:
 ```c
-typedef int (__cdecl *fptr_a)(int *server_cli_flag, int op_code, char *ptr_or_null, char *pointer);
+typedef int (__cdecl *fptr_a)(int *server_cli_flag, int op_code, char *ptr_or_null, void *pointer);
 ```
 
 ###op_code values 
 These determine what code paths are expected to be called. It can be one of the following values:
 - 1 - clears any data that resides in two arrays at base+0xe6d8 and base+e648, both arrays of 0x90 bytes
 - 77 - Returns the version information, as of July 5th, it will return 1377
-- 81 - Sets base+0xE644 to the fourth arg (pointer), and returns 0
+- 81 - Sets base+0xE644 to the fourth arg (pointer), and returns 0.
 - 82 - Returns the value located at base+0xB04C, as of July 5th, this value is 0x50
 - 83 - Returns the pointer at base+0xb048
 - 84 - Returns the value at base+0xb044 which is 2
@@ -55,3 +55,14 @@ Much like 0x2712, if the client flag is set with the fourth argument set (when c
 If it is 'w' then it will create the string of "PB_A10001 2569EB6F7B4B" and call an address from the stack.
 
 At this time it is not known what this address from the stack should be.
+
+## op_code (unknown)
+Finally if any other opcode is called there appears to be a default function called which will attempt to open a process (unknown) and call ReadProcessMemory).
+
+For this function to be called successfully, a call with opcode 81 must first be done. In opcode 81, the fourth argument must be set to a value that contains an unknown structure that contains address of pid's.
+It calls the same string generation function as opcode 0x2711, but passes the arguments of (0x98757E4B, 4). This ends up generating the string value of: "4BE47E5775879809"
+
+After the string is generated it will attempt to call OpenProcess on the pid from the structure, then it will call ReadProcessMemory with a hardcoded base address of 0x405000 returning the results in a local buffer which is never used. It will iterate over all pids attempting to read data from this 0x405000 address. Once it is able to finally read from this address, it will call the same function which calculates an address from the stack and calls it with the generated PB_A... string value.
+
+Again, the purpose of this is unknown. But since the PnkBstrB service is non-relocatable and should technically be readable using the base address of 0x405000 it is presumed this function is for attempting to access the PnkBstrB service, but this is all speculation at this time.
+
