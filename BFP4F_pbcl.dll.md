@@ -26,7 +26,7 @@ char * pbcl_decode(char *outbuf, int buf_len, char *in_buf, int key_or_sessid)
 	WORD randop;
 	int i;
 	int new_randop;
-	char unk_char;
+	char prev_char;
 	char result_char; 
 	int buf_len_minus_one;
 
@@ -42,13 +42,13 @@ char * pbcl_decode(char *outbuf, int buf_len, char *in_buf, int key_or_sessid)
 		{
 			new_randop = randop ^ 0x5B866694;
 		}
-		unk_char = key_or_sessid;
+		prev_char = key_or_sessid;
 		randop = new_randop;
 		if ( i )
 		{
-			unk_char = outbuf[i-1];
+			prev_char = outbuf[i-1];
 		}
-		result_char = in_buf[i] - unk_char * ((unsigned int)new_randop >> 2);
+		result_char = in_buf[i] - prev_char * ((unsigned int)new_randop >> 2);
 		outbuf[i] = result_char;
 		if (!result_char)
 		{
