@@ -4,14 +4,61 @@ This is the primary dll that is loaded by the BFP4F game. It only exports two fu
 Like PnkBstrB, this dll takes a number of steps to make analysis harder. However, the methods used are similar or the same as PnkBstrB. 
 
 ####Function pointer encoding
+The method for encoding function pointers is more complex in pbcl.dll than the method used in PnkBstrB.exe. In pbcl.dll a function that is called upon initialization of the dll creates a table of function pointers, encoding one at a time and storing them at base+0xC2B30. 
 
+![pbcl xor function table](images/pbcl_xor_function.png)
 
 ####String Obfuscation
+Most strings are obfuscated in the same manner as the other executables. Functions are created to unxor each character one by one with a random selection of xor key bytes. For 2.304 these bytes are as follows:
+
+![pbcl key](images/pbcl_string_obfusc_key.png)
+
+It is possible to re-use the PnkDecode tool along with the IDA Python script to automatically launch the pbcl.dll and have it decode the strings for us.
 
 
 ####Protocol and String Encryption Algorithm
+The encryption algorithm used to communicate with PnkBstrB.exe can also be found in pbcl.dll. However, it differs slightly as Even Balance decided to re-use the algorithm to encrypt various strings that are hardcoded in the dll itself. 
 
+#####pbcl.dll encryption algorithm (in C)
+```c
+char * pbcl_decode(char *outbuf, int buf_len, char *in_buf, int key_or_sessid)
+{
+	WORD randop;
+	int i;
+	int new_randop;
+	char unk_char;
+	char result_char; 
+	int buf_len_minus_one;
 
+	randop = key_or_sessid ^ 0x4a38;
+	buf_len_minus_one = buf_len-1;
+	for (i = 0; i < buf_len_minus_one; ++i)
+	{
+		if ( i || randop != key_or_sessid )
+		{
+			new_randop = 9421 * randop + 1;
+		}
+		else
+		{
+			new_randop = randop ^ 0x5B866694;
+		}
+		unk_char = key_or_sessid;
+		randop = new_randop;
+		if ( i )
+		{
+			unk_char = outbuf[i-1];
+		}
+		result_char = in_buf[i] - unk_char * ((unsigned int)new_randop >> 2);
+		outbuf[i] = result_char;
+		if (!result_char)
+		{
+			break;
+		}
+	}
+	outbuf[i] = 0;
+	return outbuf;
+}
+```
 ####Hidden data and files
 pbcl.dll contains PnkBstrA.exe, PnkBstrB.exe and PnkBstrK.sys inside of the dll's .data section as an encoded and zlib compressed character array. By knowing the location of the encoded data it is possible to decode and extract PnkBstrA.exe or PnkBstrB.exe. These files are encoded using a key of "2304" (the version of punkbuster and the following algorithm):
 ```c
@@ -24,19 +71,19 @@ for (; idx < size; ++idx)
 }
 // at this point data is the decoded zlib compressed data which you can pass to zlib's uncompress function
 uncompress((Bytef *)output, (uLongf *)&output_size, (Bytef *)data, size);
-...
-do stuff with output
-...
+// ...
+// do stuff with output
+// ...
 ```
 The locations of each file as of version 2.304:
 
-PnkBstrA:
+PnkBstrA:<br>
 ![PnkBstrA.exe](images/pnkbstra_encoded_data.png)
 
-PnkBstrB:
+PnkBstrB:<br>
 ![PnkBstrB.exe](images/pnkbstrb_encoded_data.png)
 
-PnkBstrK:
+PnkBstrK:<br>
 ![PnkBstrK.sys](images/pnkbstrk_encoded_data.png)
 
- Code for decoding these files can be found [[INSERT CODE]]. 
+Code for decoding and extracting these files can be found [[INSERT CODE]]. 
