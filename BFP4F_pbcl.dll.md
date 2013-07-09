@@ -30,10 +30,13 @@ do stuff with output
 ```
 The locations of each file as of version 2.304:
 
+PnkBstrA:
 ![PnkBstrA.exe](images/pnkbstra_encoded_data.png)
 
+PnkBstrB:
 ![PnkBstrB.exe](images/pnkbstrb_encoded_data.png)
 
+PnkBstrK:
 ![PnkBstrK.sys](images/pnkbstrk_encoded_data.png)
 
  Code for decoding these files can be found [[INSERT CODE]]. 
