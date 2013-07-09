@@ -13,7 +13,7 @@ Like PnkBstrB, this dll takes a number of steps to make analysis harder. However
 
 
 ####Hidden data and files
-pbcl.dll contains both PnkBstrA.exe and PnkBstrB.exe inside of the dll's .data section as an encoded and zlib compressed array. By knowing the location of the encoded data it is possible to decode and extract PnkBstrA.exe or PnkBstrB.exe. These files are encoded using a key of "2304" (the version of punkbuster and the following algorithm:
+pbcl.dll contains PnkBstrA.exe, PnkBstrB.exe and PnkBstrK.sys inside of the dll's .data section as an encoded and zlib compressed character array. By knowing the location of the encoded data it is possible to decode and extract PnkBstrA.exe or PnkBstrB.exe. These files are encoded using a key of "2304" (the version of punkbuster and the following algorithm):
 ```c
 char *key = "2304";
 int idx = 0;
@@ -28,5 +28,6 @@ uncompress((Bytef *)output, (uLongf *)&output_size, (Bytef *)data, size);
 do stuff with output
 ...
 ```
+As of 2304, PnkBstrB.exe is located at offset 0x6D058, PnkBstrA.exe is located at offset 0x63280. 
 
-In
+ Code for decoding these files can be found [[INSERT CODE]]. 
