@@ -15,10 +15,10 @@ In pbcl.dll a function that is called upon initialization of the dll creates a t
 Once all the function pointers have been encoded with in the function pointer table, various methods will attempt to call them. To do this Even Balance devised a method of first xor'ing two values to get the function pointer index into the table, and then xor'ing another two values to actually return the correct address of the function pointer. 
 
 Disassembly of the function pointer table being resolved:<br>
-![pbcl xor disassembly](images/example_xor_fptr_table.png]
+![pbcl xor disassembly](images/example_xor_fptr_table.png)
 
 Pseudocode of the function pointer table being resolved:<br>
-![pbcl xor pseudocode](images/pb_xor_function_pseudo.png]
+![pbcl xor pseudocode](images/pb_xor_function_pseudo.png)
 
 
 ####String Obfuscation
