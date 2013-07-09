@@ -28,6 +28,12 @@ uncompress((Bytef *)output, (uLongf *)&output_size, (Bytef *)data, size);
 do stuff with output
 ...
 ```
-As of 2304, PnkBstrB.exe is located at offset 0x6D058, PnkBstrA.exe is located at offset 0x63280. 
+The locations of each file as of version 2.304:
+
+![PnkBstrA.exe](images/pnkbstra_encoded_data.png)
+
+![PnkBstrB.exe](images/pnkbstrb_encoded_data.png)
+
+![PnkBstrK.sys](images/pnkbstrk_encoded_data.png)
 
  Code for decoding these files can be found [[INSERT CODE]]. 
