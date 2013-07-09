@@ -20,6 +20,14 @@ Disassembly of the function pointer table being resolved:<br>
 Pseudocode of the function pointer table being resolved:<br>
 ![pbcl xor pseudocode](images/pb_xor_function_pseudo.png)
 
+To make resolving the functions easier a simple python script was created to automatically return the name of the function pointer table:
+```python
+# call as x((xor_idx + 0x1FF217C3) ^ (xor_idx + 0x1FF216CF)) or simply x(0x1FF217C3^0x1FF216CF)
+xor_idx = 0
+def x(xor_with):
+    return Name(LocByName("fptr_table")+(xor_with)*4)
+```
+
 
 ####String Obfuscation
 Most strings are obfuscated in the same manner as the other executables. Functions are created to unxor each character one by one with a random selection of xor key bytes. For 2.304 these bytes are as follows:
