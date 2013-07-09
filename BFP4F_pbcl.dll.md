@@ -6,7 +6,7 @@ Like PnkBstrB, this dll takes a number of steps to make analysis harder. However
 ####Function pointer encoding
 The method for encoding function pointers is more complex in pbcl.dll than the method used in PnkBstrB.exe. In pbcl.dll a function that is called upon initialization of the dll creates a table of function pointers, encoding one at a time and storing them at base+0xC2B30. 
 
-![pbcl xor function table](images/pbcl_xor_function.png)
+![pbcl xor function table](images/pb_xor_function.png)
 
 ####String Obfuscation
 Most strings are obfuscated in the same manner as the other executables. Functions are created to unxor each character one by one with a random selection of xor key bytes. For 2.304 these bytes are as follows:
