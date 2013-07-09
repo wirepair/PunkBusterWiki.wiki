@@ -1,4 +1,4 @@
-###pbcl.dll
+###pbcl.dll v2.304
 This is the primary dll that is loaded by the BFP4F game. It only exports two functions ca and cb. The game client calls the cb function with various arguments which make up either data or commands. Initially, it tells the PnkBstrA.exe service (which is always running) to load the PnkBstrB service. After which it begins sending and receiving data over UDP to the PnkBstrB service.
 
 Like PnkBstrB, this dll takes a number of steps to make analysis harder. However, the methods used are similar or the same as PnkBstrB. 
@@ -39,6 +39,8 @@ It is possible to re-use the PnkDecode tool along with the IDA Python script to 
 
 ####Protocol and String Encryption Algorithm
 The encryption algorithm used to communicate with PnkBstrB.exe can also be found in pbcl.dll. However, it differs slightly as Even Balance decided to re-use the algorithm to encrypt various strings that are hardcoded in the dll itself. 
+
+The difference is the fact that certain encoded strings are passed to this function with special keys, instead of simply a randomly generated session id. In total 
 
 #####pbcl.dll encryption algorithm (in C)
 ```c
