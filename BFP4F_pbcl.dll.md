@@ -3,6 +3,26 @@ This is the primary dll that is loaded by the BFP4F game. It only exports two fu
 
 Like PnkBstrB, this dll takes a number of steps to make analysis harder. However, the methods used are similar or the same as PnkBstrB. 
 
+#### Game Communications
+pbcl.dll is the primary channel in which the game communicates with the PunkBuster services. It does this by calling pbcl.dll's two exported functions, ca and cb. The following typedef's describe the arguments to these functions:
+```c
+typedef void (__cdecl *ca)(void);
+
+typedef int (__cdecl *cb)(void *shared_data, DWORD unk_always_13, DWORD opcode, char msg_or_data*, DWORD always_null);
+``` 
+
+####ca function
+This function is called throughout the life cycle of the game, at this time it's functionality is not understood. It is assumed it is some sort of polling function.
+
+####cb function
+Of most interest is the first argument, which is a common data structure that is used by both the game executable and pbcl.dll. It is a pointer to a structure of 4096 bytes. In most cases the fields represent pointers to either in game structures or module addresses, or strings of data. When this exported function is first called it fills out various fields. Upon return from pbcl.dll additional fields are filled out by pbcl.dll. 
+
+The cb function takes various commands for the third argument. While under observation, every call appeared to use a different command. 
+
+
+###Anti-Analysis Functionality
+This section outlines the various obfuscation and anti-debugging/static analysis functionality implemented by pbcl.dll
+
 ####Function Pointer Encoding
 The method for encoding function pointers is more complex in pbcl.dll than the method used in PnkBstrB.exe. 
 
