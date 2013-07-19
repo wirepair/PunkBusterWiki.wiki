@@ -6,10 +6,12 @@ Like PnkBstrB, this dll takes a number of steps to make analysis harder. However
 #### Game Communications
 pbcl.dll is the primary channel in which the game communicates with the PunkBuster services. It does this by calling pbcl.dll's two exported functions, ca and cb. The following typedef's describe the arguments to these functions:
 ```c
+
 typedef void (__cdecl *ca)(void);
 
 typedef int (__cdecl *cb)(void *shared_data, DWORD unk_always_13, DWORD opcode, char msg_or_data*, DWORD always_null);
-``` 
+
+```
 
 ####ca function
 This function is called throughout the life cycle of the game, at this time it's functionality is not understood. It is assumed it is some sort of polling function.
