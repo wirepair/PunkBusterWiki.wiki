@@ -20,14 +20,48 @@ Disassembly of the function pointer table being resolved:<br>
 Pseudocode of the function pointer table being resolved:<br>
 ![pbcl xor pseudocode](images/pb_xor_function_pseudo.png)
 
-To make resolving the functions easier a simple python script was created to automatically return the name of the function pointer table:
+To make resolving the functions easier, simple python scripts were created to automatically return the name of the function pointer table:
 ```python
 # call as x((xor_idx + 0x1FF217C3) ^ (xor_idx + 0x1FF216CF)) or simply x(0x1FF217C3^0x1FF216CF)
+# for pseudocode
 xor_idx = 0
 def x(xor_with):
     return Name(LocByName("fptr_table")+(xor_with)*4)
 ```
 
+```python
+# for assembly view, simply select a single, or multiple fields that contain the xor encoded lookup.
+from idaapi import *
+from idc import *
+
+
+start = SelStart()
+end = SelEnd()
+xor_list = []
+xor_lines = {}
+def unxor(xor_with):
+    return Name(LocByName("fptr_table")+(xor_with)*4)
+
+for i in Heads(start, end):
+    try:
+        if GetMnem(i) == "lea" and "fptr_table" not in GetOpnd(i, 1) and "ebp" not in GetOpnd(i, 1) and "+" in GetDisasm(i) and GetOperandValue(i, 1) > 0xFFFFF:
+            print GetOperandValue(i, 1)
+            xor_list.append(GetOperandValue(i, 1))
+            xor_lines[GetOperandValue(i, 1)] = i
+    except:
+        pass
+xor_list.sort()
+print "----"
+if ( len(xor_list) % 2 != 0):
+    print "List isn't divisible by two"
+else:
+    for i in xrange(0, len(xor_list), 2):
+        function_name = unxor(xor_list[i]^xor_list[i+1])
+        if (xor_lines[xor_list[i+1]] > xor_lines[xor_list[i]]):
+            MakeRptCmt(xor_lines[xor_list[i+1]], function_name)
+        else:
+            MakeRptCmt(xor_lines[xor_list[i]], function_name)
+```
 
 ####String Obfuscation
 Most strings are obfuscated in the same manner as the other executables. Functions are created to unxor each character one by one with a random selection of xor key bytes. For 2.304 these bytes are as follows:
@@ -82,6 +116,95 @@ char * pbcl_decode(char *outbuf, int buf_len, char *in_buf, int key_or_sessid)
 	return outbuf;
 }
 ```
+
+#####Unknown data decoding function
+Yet another function, currently found at base+0xD559 is called through out the life cycle of the game with various data encoded using a 1500 byte buffer filled with rand() generated fields. While still under investigation, it is presumed this data is encoded by the game itself and sent over using the shared data structure between the game client and pbcl.dll. What is interesting is that this decoding routine was found to decode the qqP command buffers detailed [here](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_PnkBstrB.exe---v2.304-BFP4F#qqp).
+
+```c
+char *__cdecl pb_unknown_decode(char *buf, int len)
+{
+  int i; // esi@2
+  char *result; // eax@3
+
+  if ( dword_base_plus_B3F35 )
+  {
+    for ( i = 0; i < len; ++i )
+    {
+      result = (char *)dwRandBuffPtr + i;
+      buf[i] ^= *((_BYTE *)dwRandBuffPtr + i + 1) ^ *((_BYTE *)dwRandBuffPtr + i + 2);
+    }
+    dword_base_plus_B3F35 = 0;
+  }
+  return result;
+}
+```
+
+The dwRandBuffPtr pointer is allocated at base+0x2518B using malloc(1500). It loops over the allocated pointer buffer and calls rand(), assigning a random byte value to each index into the array. dwRandBuffPtr is currently located at base+0xB3DE5. Since this random buffer is allocated each time the game is run, there is no way the data sent to this decoding routine could be pre-encoded. Hence, this is why it is currently assumed the game executable encodes this data prior to sending it to the decoding routine.
+
+The decoding routine itself is called from the obfuscated code resident in pbcl.dll's .reloc section. Looking at the call stack (which admittedly could be modified by the obfuscated code) the function which jumped to the obfuscated code comes from base+0x1DC80.
+
+To determine what strings were being decoded using this function, a set of [pykd](https://pykd.codeplex.com/) python scripts were written and breakpoints on the start and end of the function were set to call them.
+
+```python
+#start.py use as: "bp base+0xd559 "!py C:\\tools\\end.py;g"
+from pykd import *
+
+dbgCommand("k")
+length = ptrDWord(reg("esp")+0x8)
+print "len: %d\n"%length
+addr = ptrDWord(reg("esp")+4)
+data = loadBytes(addr, length)
+print "0x%x: "%addr,
+for d in data:
+    if (d > 0x7F or d < 0x20):
+        print ".",
+    else:
+        print "%c "%d,
+print
+print "0x%x: "%addr,
+for d in data:
+        print "%02x"%d,
+print
+```
+
+```python
+#end.py use as: "bp base+0x0D58F "!py C:\\tools\\end.py;g"
+from pykd import *
+print '---'
+length = reg("edi")
+addr = reg("esi")
+data = loadBytes(addr, length)
+print "0x%x: "%addr,
+for d in data:
+    if (d > 0x7F or d in ['\n','\r','\t']):
+        print ".",
+    else:
+        print "%c "%d,
+print
+print "0x%x: "%addr,
+for d in data:
+    print "%02x"%d,
+print
+```
+
+######Sampling of decoded strings:
+```
+cP 0a329766c2df69a71c3b32ac27abd9cd2de50082202eff40ad198e29446003dce543fe59017e8b04251102835a3e0de2f5c7b86bacb24dbe7f436cdbaf0f1526f643b6545410d7440e39a26de3c45760d9f5961d286c5f168f3516d50ea86166e76f4c1cdc9621adf367801f708269aaf5e73b0b8805ae488362b6b1962896bedd7314e1542e4b18eb6c38f7da0ba10edbfff9e00092e8a080886e7512c0d126c5b1cfb9e2ec6b720971e2f13ab0f142d93998bd8c12190c5f91363b9c6bf594e3a39ab73484c9a4ec9e82b2c33421aac93b618df0b43f5a579fde2b10f050d7
+
+N"P4F_4.dll" 02048
+
+cP 0abd1ad4659f2469decaf29ae39a914abe5fd63ee0f0c6006ce94ed5f620c189a503ad19b33f4bbedcd1b5402afcc9aeb28788056272f15849dd2bbf56cefbcec11654142abe9a1dbbff8707a6a6f11ebc8f46eed02036b05816be89f450263a95331dc99f7bbb66b30b1ae90a262968a8a709d648b46f085320766357e858a38d3dc4ab04f8f3beab2fe9b7a3d561bca1bfc4a0c052a0603a4a2e2dbe8a7de085557c8f93865030a347b08f1360991a92d76b8a38dcc7c21f47e605362ac5
+
+N"TheAwesome.dll" 02048
+
+N"MMOhaxCDS.exe" 02048
+
+N"Daavid's Visuals2.0.dll" 02048
+```
+
+Be aware that using a debugger on the game will result in a IsBadReadPtr exception being thrown (most likely an anti-debug check that has yet to be investigated) so use the above python scripts at your descretion.
+
+
 ####Hidden data and files
 pbcl.dll contains PnkBstrA.exe, PnkBstrB.exe and PnkBstrK.sys inside of the dll's .data section as an encoded and zlib compressed character array. By knowing the location of the encoded data it is possible to decode and extract PnkBstrA.exe or PnkBstrB.exe. These files are encoded using a key of "2304" (the version of punkbuster and the following algorithm):
 ```c
