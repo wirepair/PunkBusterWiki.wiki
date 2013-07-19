@@ -21,6 +21,43 @@ Of most interest is the first argument, which is a common data structure that is
 
 The cb function takes various commands for the third argument. While under observation, every call appeared to use a different command. 
 
+To aid in visualizing how the game communicated with pbcl.dll, a custom hook definition file for [API Monitor 2.0](http://www.rohitab.com/) was written. Note however, that this tool is detected as a PBHOOK since it hooks functions monitored by pbcl.dll's anti-hooking functionality.
+
+```xml
+
+<ApiMonitor>
+    <Include Filename="Headers\windows.h.xml" />
+    <Include Filename="Headers\sockets.h.xml" />
+    <Module Name="pbcl.dll" CallingConvention="CDECL" ErrorFunc="errno" Category="Game Hacking">
+        <Variable Name="unk_table *"   Type="Array" Base="LPVOID" Count="324"/>
+        <Variable Name="cmd"           Type="Alias" Base="DWORD" />
+        <Variable Name="unk_flag"      Type="Alias" Base="DWORD" />
+        <Variable Name="unk_string"    Type="Alias" Base="LPTSTR" />
+        <Variable Name="unk_flag2"     Type="Alias" Base="DWORD" />
+
+        <Api Name="cb">
+            <Category Name="Game Hacking" />
+            <Param Type="unk_table *" Name="lpTable" />
+            <Param Type="cmd"         Name="dwCmd" />
+            <Param Type="unk_flag"    Name="dwFlags1" />
+            <Param Type="unk_string"  Name="lpzUnkStr" />
+            <Param Type="unk_flag2"   Name="dwFlags2" />
+            <Return Type="DWORD" />
+        </Api>
+        
+        <Api Name="ca">
+            <Category Name="Game Hacking" />
+            <Return Type="VOID"/>
+        </Api>
+        
+    </Module>
+</ApiMonitor>
+
+```
+
+Using this definition and closing our game client before the hook detection code is called results in a easy to consume view of how the game is calling pbcl.dll:
+
+![pbcl cb hook](images/pbcl.cb.apimon.png)
 
 ###Anti-Analysis Functionality
 This section outlines the various obfuscation and anti-debugging/static analysis functionality implemented by pbcl.dll
