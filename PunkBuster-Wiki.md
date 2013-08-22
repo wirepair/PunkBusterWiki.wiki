@@ -12,11 +12,11 @@ The initial PunkBuster installation is done by each individual game. PunkBuster 
 ##Components
 * [PnkBstrA.exe](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_PnkBstrA.exe) - Initial loader Windows Service, binds to port 44301 and waits for commands to install and start PnkBstrB.exe.
 * [PnkBstrB.exe](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_PnkBstrB.exe) - Primary PunkBuster Windows Service, binds to port 45301 receives commands from pbcl.dll.
-* pbcl.dll - Primary DLL loaded by game process.
-* pbag.dll - ???
+* [pbcl.dll](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_pbcl.dll) - Primary DLL loaded by game process.
+* [pbag.dll](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_pbag.dll) - Supporting dll for pbcl.dll
 * pbsv.dll - PunkBuster Server/Service component.
 
 ##Data Files
 * pbns_c.dat - ???
 * pbclgame.cfg - ???
-* html\wc002304.htm - List of cheat hashes. Seperated by <p> HTML elements.
+* html\wc002304.htm - List of cheat files, separated by &lt;p&gt; HTML elements, where 2304 is the version.
