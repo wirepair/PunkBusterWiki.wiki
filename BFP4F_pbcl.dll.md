@@ -127,7 +127,7 @@ Most strings are obfuscated in the same manner as the other executables. Functio
 
 ![pbcl key](images/pbcl_string_obfusc_key.png)
 
-It is possible to re-use the PnkDecode tool along with the IDA Python script to automatically launch the pbcl.dll and have it decode the strings for us.
+It is possible to re-use the [PnkDecode](https://github.com/wirepair/PnkTools) tool along with the IDA Python script to automatically launch the pbcl.dll and have it decode the strings for us.
 
 
 ####Protocol and String Encryption Algorithm
@@ -135,7 +135,7 @@ The encryption algorithm used to communicate with PnkBstrB.exe can also be found
 
 The difference is the fact that certain encoded strings are passed to this function with special keys, instead of simply a randomly generated session id. In total 
 
-#####pbcl.dll encryption algorithm (in C)
+#####pbcl.dll to pnkbstrb.exe encryption algorithm (in C)
 ```c
 char * pbcl_decode(char *outbuf, int buf_len, char *in_buf, int key_or_sessid)
 {
@@ -175,6 +175,11 @@ char * pbcl_decode(char *outbuf, int buf_len, char *in_buf, int key_or_sessid)
 	return outbuf;
 }
 ```
+
+#####pbcl.dll to Even Balance server encryption
+How this  algorithm is used is still currently being investigated. The function at base+0x3B4DE builds a buffer that is sent to the Even Balance servers. This buffer also contains the encryption (decryption as well?) key which is stored at: base+0xB9CFB. It is believed that this key is created by using a call to _rand() and a simple algorithm shown below.
+![create master key](images/pbcl_create_master_key.png)
+
 
 #####Unknown data decoding function
 Yet another function, currently found at base+0xD559 is called through out the life cycle of the game with various data encoded using a 1500 byte buffer filled with rand() generated fields. While still under investigation, it is presumed this data is encoded by the game itself and sent over using the shared data structure between the game client and pbcl.dll. What is interesting is that this decoding routine was found to decode the qqP command buffers detailed [here](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_PnkBstrB.exe---v2.304-BFP4F#qqp).
