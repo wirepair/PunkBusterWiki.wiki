@@ -299,7 +299,26 @@ PnkBstrK:<br>
 Code for decoding and extracting these files can be found [[INSERT CODE]]. 
 
 #####PB Hooks
-Many functions throughout pbcl.dll contain calls to numerous 'memcpy' functions which appear to be used to copy the first N bytes of various functions. Most only copy the first 8-9 bytes of a function. Almost all of these functions have a jump statement into some bit of invalid code. It is not assumed these jumps will ever be taken but are for fooling static analysis tools.
+Many functions throughout pbcl.dll contain calls to numerous 'memcpy' functions which appear to be used to copy the first N bytes of various functions. Most only copy the first 8-9 bytes of a function. Almost all of these functions have a jump statement into some bit of invalid code. It is not assumed these jumps will ever be taken but are for fooling static analysis tools. Please note this is the current hypothesis and by no means 100% certain.
 
 Example function memcpy:
 ![pb_memcpy_hook](images/pb_hook.png)
+
+
+######Hard drive IDs and Adapter Information
+It should be noted that the functions to extract hard drive device IDs and Ethernet adapter addresses also exist in in pbcl.dll at base+0x37D6D and base+0x43338 respectively.
+
+######Miscellaneous anti-cheating functions
+Note these function names were given human readable names:
+
+| Human readable name  | Address | Description  | 
+| :------- |:------| :------------| 
+| pb_take_screenshot | base+0x3E947 | Used for taking screenshots of the client's screen | 
+| pb_call_ReadProcessMemory | base+0x1329B | Reads in patterns, calls ReadProcessMemory |
+| pb_call_ReadProcessMemory_0 | base+2C065 | calls ReadProcessMemory and then pattern checking functions |
+| pb_call_VirtualQuery_also_MZ_check_maybe | base+0x371EA | calls VirtualQuery then does a memcmp for MZ (start of an PECOFF file).
+| pb_call_createtoolhelp32_currentprocess | base+0x37037 | get's current process, iterates over Process32First/Process32Next |
+| pb_check_cvars_in_range | base+0x39EA6 | does a number of checks on cvars to see if they are equal, not equal to, in or out of range. | 
+| pb_changed_cvar_found | base+0x229A6 | reports a Cvar that has been modified. |
+
+TODO: Add more or export ida MAP.
