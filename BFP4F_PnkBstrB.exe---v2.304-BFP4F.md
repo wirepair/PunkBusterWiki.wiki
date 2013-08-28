@@ -98,7 +98,7 @@ It will continue to loop until a command packet containing the game pid is recei
 Strings in PnkBstrB are encoded by using an xor key made up of five bytes. Each byte of this key is seemingly randomly chosen for each string. The bytes for version 2.304 can be found at: 00423044-00423048.
 ![String Decoder Bytes](images/pnkbstrb_string_obfusc_key.png)
  
-Each string is given its own function which the application calls, then gets a pointer to the decoded string upon return. By using the below IDA script it is possible to automate PnkDecode to load the exe as a library, call the functions and decode the strings. Note that PnkBstrB is non-relocatable so it must be loaded at the base address of 0x00400000 (hence the loop).
+Each string is given its own function which the application calls, then gets a pointer to the decoded string upon return. By using the below IDA script it is possible to automate [PnkDecode](https://github.com/wirepair/PnkDecode) to load the exe as a library, call the functions and decode the strings. Note that PnkBstrB is non-relocatable so it must be loaded at the base address of 0x00400000 (hence the loop).
 ```python
 #!/usr/bin/env python
 import subprocess
@@ -346,8 +346,6 @@ void CustomMD5Init(MD5_CTX *mdContext, int modifier)
 </table>
 After doing some initial research, it appears that Even Balance has published the source to these modifications. You can find their pbmd5 source at: http://www.evenbalance.com/downloads/pbmd5.cpp. Note that certain command responses are hashed with different modifiers.
 
-TODO: Add which modifiers are used in which responses.
-
 ### Commands
 
 | Major Command  | Description  | Sender | Example Command/Response  |
@@ -357,7 +355,7 @@ TODO: Add which modifiers are used in which responses.
 | h        | Nonce response + request hash | Client | Input: h&lt;response&gt;<br>Output: h&lt;hash&gt; |
 | h        | Server generated hash response | Server | Input: h&lt;hash&gt;<br>Output: e&lt;start comms&gt; |
 | e        | Generic command and response command, see sub-commands | Server &amp; Client | |
-| v        | Return the version information back to client as a string. | Client | Input: v<br>Output: 2304 | L        | Attempt to load the pnkbstrk.sys driver (x86 only!) | Client | Input: L ??? |
+| v        | Return the version information back to client as a string. | Client | Input: v<br>Output: 2304 | | L        | Attempt to load the pnkbstrk.sys driver (x86 only!) | Client | Input: L ??? |
 
 The below table represents all minor commands, these are all encrypted and are a subset of the 'e' major command.
 
@@ -674,7 +672,7 @@ e3b_9.0.21022.8_none_96748342450f6aa2\MSVCR90D.dll]
  ^ 74b09ced
 .
 ```
-The above demonstrates PnkBstrB will scan all memory pages, returning the memory page that had the bytes, along with the exact address that the match was found at. You'll also notice that it returns the first two bytes of the page encapsulated in brackets. A ^ &lt;address&gt; denotes the exact address the bytes searched were found at. A period denotes that all results have been returned.
+The above demonstrates PnkBstrB will scan all memory pages, returning the memory page that had the bytes, along with the exact address that the match was found at. You'll also notice that it returns the first two bytes of the page encapsulated in brackets. A ^ &lt;address&gt; denotes the exact address the bytes searched were found at. A period denotes that all results have been returned. Note it appears the 'search' functionality only works against the game pid.
 
 #####s?B command
 This command is similar to the sb command but allows you to only return information for modules that match a path.
