@@ -294,7 +294,7 @@ PnkBstrK:<br>
 Code for decoding and extracting these files can be found [[INSERT CODE]]. 
 
 #####PB Hooks
-Many functions throughout pbcl.dll contain calls to numerous 'memcpy' functions which appear to be used to copy the first N bytes of various functions. Most only copy the first 8-9 bytes of a function.
+Many functions throughout pbcl.dll contain calls to numerous 'memcpy' functions which appear to be used to copy the first N bytes of various functions. Most only copy the first 8-9 bytes of a function. Almost all of these functions have a jump statement into some bit of invalid code. It is not assumed these jumps will ever be taken but are for fooling static analysis tools.
 
 Example function memcpy:
 ![pb_memcpy_hook](images/pb_hook.png)
