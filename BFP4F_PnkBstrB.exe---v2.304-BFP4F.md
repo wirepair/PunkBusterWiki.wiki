@@ -7,13 +7,13 @@ Unlike PnkBstrA, this service's primary purpose is for interacting with the Oper
 - Enumerate all modules and memory pages of every process it can open (32-bit only)
 - Extracts hard drive serial device Id's and Adapter mac addresses, only returns a custom hash of each device, not the actual device Ids themselves
 - Scans all mapped memory pages of all 32-bit processes
-- Extract data from any running process, and return it to calling client. 
+- Extract data from any running process, and return it to calling client. (While possible, this has not been observed).
 - Search for data in any running process and return it's exact location.
 - Load and execute drivers that are signed with Even Balance's code signing certificate.
 - Search memory of any 32-bit process for custom signatures. See the [Patterns](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_Patterns) page for the list of current signatures.
 - Update PnkBstrA.exe provided the exe is signed with Even Balance's code signing certificate.
 - Stop (itself) the PnkBstrB service.
-- Create custom hashes of files and send the hashes back to the client.
+- Create custom hashes of (queried) files and send the hashes back to the client.
 - Communicate with PnkBstrK.sys driver via IOCTLs (only if running in 32-bit OSs).
 
 ## What PnkBstrB Does Not Do
