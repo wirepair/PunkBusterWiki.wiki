@@ -71,7 +71,7 @@ In pbcl.dll a function that is called upon initialization of the dll creates a t
 ![pbcl xor function table](images/pb_xor_function.png)
 
 #####Function Pointer Resolution
-Once all the function pointers have been encoded with in the function pointer table, various methods will attempt to call them. To do this Even Balance devised a method of first xor'ing two values to get the function pointer index into the table, and then xor'ing another two values to actually return the correct address of the function pointer. 
+Once all the function pointers have been encoded with in the function pointer table, various functions will attempt to call them. To do this Even Balance devised a method of first xor'ing two values to get the function pointer index into the table, and then xor'ing another two values to actually return the correct address of the function pointer. 
 
 Disassembly of the function pointer table being resolved:<br>
 ![pbcl xor disassembly](images/example_xor_fptr_table.png)
@@ -133,7 +133,7 @@ It is possible to re-use the [PnkDecode](https://github.com/wirepair/PnkTools) t
 ####Protocol and String Encryption Algorithm
 The encryption algorithm used to communicate with PnkBstrB.exe can also be found in pbcl.dll. However, it differs slightly as Even Balance decided to re-use the algorithm to encrypt various strings that are hardcoded in the dll itself. 
 
-The difference is the fact that certain encoded strings are passed to this function with special keys, instead of simply a randomly generated session id. In total 
+The difference is the fact that certain encoded strings are passed to this function with special keys, instead of only a randomly generated session id.
 
 #####pbcl.dll to pnkbstrb.exe encryption algorithm (in C)
 ```c
