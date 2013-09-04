@@ -98,7 +98,7 @@ It will continue to loop until a command packet containing the game pid is recei
 Strings in PnkBstrB are encoded by using an xor key made up of five bytes. Each byte of this key is seemingly randomly chosen for each string. The bytes for version 2.304 can be found at: 00423044-00423048.
 ![String Decoder Bytes](images/pnkbstrb_string_obfusc_key.png)
  
-Each string is given its own function which the application calls, then gets a pointer to the decoded string upon return. By using the below IDA script it is possible to automate [PnkDecode](https://github.com/wirepair/PnkDecode) to load the exe as a library, call the functions and decode the strings. Note that PnkBstrB is non-relocatable so it must be loaded at the base address of 0x00400000 (hence the loop).
+Each string is given its own function which the application calls, then gets a pointer to the decoded string upon return. By using the below IDA script it is possible to automate [PnkDecode](https://github.com/wirepair/PnkTools) to load the exe as a library, call the functions and decode the strings. Note that PnkBstrB is non-relocatable so it must be loaded at the base address of 0x00400000 (hence the loop).
 ```python
 #!/usr/bin/env python
 import subprocess
