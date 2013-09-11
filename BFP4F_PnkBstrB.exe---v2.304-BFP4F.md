@@ -411,6 +411,7 @@ The qh command is used for extracting the hard drive device ids and network inte
 * s - ???
 * a - Seems to occur when it is not possible to get the ID. Reproducible by running PnkBstrB.exe in VMWare. Interestingly, it will return an empty hash of: hsa000000000000000000000000000000 and ta000000000000000000000000000000
 
+For the psuedocode of this command please see the [Hardware Hashing Routine Page.](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_HardwareHashRoutine)
 #####qqP
 At this time the purpose of this command is unknown. It is hypothesized that it is used as some sort of heartbeat or client side validation that the server is legitimate. The value used in this command is a number of varying hex strings. 
 <br>
