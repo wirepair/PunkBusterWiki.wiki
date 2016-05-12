@@ -308,8 +308,7 @@ PunkBuster slightly modified how the MD5 initialization constants are initialize
 <tbody>
 <tr>
 <td align="left">
-
-```c
+<pre>
 void MD5Init (MD5_CTX *mdContext)
 {
 	mdContext->i[0] = mdContext->i[1] = (UINT4)0;
@@ -321,12 +320,10 @@ void MD5Init (MD5_CTX *mdContext)
 	mdContext->buf[2] = (UINT4)0x98badcfe;
 	mdContext->buf[3] = (UINT4)0x10325476;
 }
-```
-
+</pre>
 </td>
 <td align="left">
-
-```c
+<pre>
 void CustomMD5Init(MD5_CTX *mdContext, int modifier)
 {
 	mdContext->i[0] = mdContext->i[1] = (UINT4)0;
@@ -338,8 +335,7 @@ void CustomMD5Init(MD5_CTX *mdContext, int modifier)
 	mdContext->buf[2] = 37 * modifier + (UINT4)0x98badcfe;
 	mdContext->buf[3] = 97 * modifier + (UINT4)0x10325476;
 }
-```
-
+</pre>
 </td>
 </tr>
 </tbody>
