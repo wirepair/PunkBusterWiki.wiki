@@ -1,4 +1,4 @@
-###pbcl.dll v2.304
+## pbcl.dll v2.304
 This is the primary dll that is loaded by the BFP4F game. It only exports two functions ca and cb. The game client calls the cb function with various arguments which make up either data or commands. Initially, it tells the PnkBstrA.exe service (which is always running) to load the PnkBstrB service. After which it begins sending and receiving data over UDP to the PnkBstrB service.
 
 Like PnkBstrB, this dll takes a number of steps to make analysis harder. However, the methods used are similar or the same as PnkBstrB. 
@@ -13,10 +13,10 @@ typedef int (__cdecl *cb)(void *shared_data, DWORD unk_always_13, DWORD opcode, 
 
 ```
 
-####ca function
+#### ca function
 This function is called throughout the life cycle of the game, at this time it's functionality is not understood. It is assumed it is some sort of polling function.
 
-####cb function
+#### cb function
 Of most interest is the first argument, which is a common data structure that is used by both the game executable and pbcl.dll. It is a pointer to a structure of 4096 bytes. In most cases the fields represent pointers to either in game structures or module addresses, or strings of data. When this exported function is first called it fills out various fields. Upon return from pbcl.dll additional fields are filled out by pbcl.dll. 
 
 The cb function takes various commands for the third argument. While under observation, every call appeared to use a different command. 
@@ -59,18 +59,18 @@ Using this definition and closing our game client before the hook detection code
 
 ![pbcl cb hook](images/pbcl.cb.apimon.png)
 
-###Anti-Analysis Functionality
+### Anti-Analysis Functionality
 This section outlines the various obfuscation and anti-debugging/static analysis functionality implemented by pbcl.dll
 
-####Function Pointer Encoding
+#### Function Pointer Encoding
 The method for encoding function pointers is more complex in pbcl.dll than the method used in PnkBstrB.exe. 
 
-#####Function Pointer Table
+##### Function Pointer Table
 In pbcl.dll a function that is called upon initialization of the dll creates a table of function pointers, encoding one at a time and storing them at base+0xC2B30. 
 
 ![pbcl xor function table](images/pb_xor_function.png)
 
-#####Function Pointer Resolution
+##### Function Pointer Resolution
 Once all the function pointers have been encoded with in the function pointer table, various functions will attempt to call them. To do this Even Balance devised a method of first xor'ing two values to get the function pointer index into the table, and then xor'ing another two values to actually return the correct address of the function pointer. 
 
 Disassembly of the function pointer table being resolved:<br>
@@ -122,7 +122,7 @@ else:
             MakeRptCmt(xor_lines[xor_list[i]], function_name)
 ```
 
-####String Obfuscation
+#### String Obfuscation
 Most strings are obfuscated in the same manner as the other executables. Functions are created to unxor each character one by one with a random selection of xor key bytes. For 2.304 these bytes are as follows:
 
 ![pbcl key](images/pbcl_string_obfusc_key.png)
@@ -130,12 +130,12 @@ Most strings are obfuscated in the same manner as the other executables. Functio
 It is possible to re-use the [PnkDecode](https://github.com/wirepair/PnkTools) tool along with the IDA Python script to automatically launch the pbcl.dll and have it decode the strings for us.
 
 
-####Protocol and String Encryption Algorithm
+#### Protocol and String Encryption Algorithm
 The encryption algorithm used to communicate with PnkBstrB.exe can also be found in pbcl.dll. However, it differs slightly as Even Balance decided to re-use the algorithm to encrypt various strings that are hardcoded in the dll itself. 
 
 The difference is the fact that certain encoded strings are passed to this function with special keys, instead of only a randomly generated session id.
 
-#####pbcl.dll to pnkbstrb.exe encryption algorithm (in C)
+##### pbcl.dll to pnkbstrb.exe encryption algorithm (in C)
 ```c
 char * pbcl_decode(char *outbuf, int buf_len, char *in_buf, int key_or_sessid)
 {
@@ -176,12 +176,12 @@ char * pbcl_decode(char *outbuf, int buf_len, char *in_buf, int key_or_sessid)
 }
 ```
 
-#####pbcl.dll to Even Balance server encryption
+##### pbcl.dll to Even Balance server encryption
 How this  algorithm is used is still currently being investigated. The function at base+0x3B4DE builds a buffer that is sent to the Even Balance servers. This buffer also contains the encryption (decryption as well?) key which is stored at: base+0xB9CFB. It is believed that this key is created by using a call to _rand() and a simple algorithm shown below.
 ![create master key](images/pbcl_create_master_key.png)
 
 
-#####Unknown data decoding function
+##### Unknown data decoding function
 Yet another function, currently found at base+0xD559 is called through out the life cycle of the game with various data encoded using a 1500 byte buffer filled with rand() generated fields. While still under investigation, it is presumed this data is encoded by the game itself and sent over using the shared data structure between the game client and pbcl.dll. What is interesting is that this decoding routine was found to decode the qqP command buffers detailed [here](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_PnkBstrB.exe---v2.304-BFP4F#qqp).
 
 ```c
@@ -251,7 +251,7 @@ for d in data:
 print
 ```
 
-######Sampling of decoded strings:
+###### Sampling of decoded strings:
 ```
 cP 0a329766c2df69a71c3b32ac27abd9cd2de50082202eff40ad198e29446003dce543fe59017e8b04251102835a3e0de2f5c7b86bacb24dbe7f436cdbaf0f1526f643b6545410d7440e39a26de3c45760d9f5961d286c5f168f3516d50ea86166e76f4c1cdc9621adf367801f708269aaf5e73b0b8805ae488362b6b1962896bedd7314e1542e4b18eb6c38f7da0ba10edbfff9e00092e8a080886e7512c0d126c5b1cfb9e2ec6b720971e2f13ab0f142d93998bd8c12190c5f91363b9c6bf594e3a39ab73484c9a4ec9e82b2c33421aac93b618df0b43f5a579fde2b10f050d7
 
@@ -269,7 +269,7 @@ N"Daavid's Visuals2.0.dll" 02048
 Be aware that using a debugger on the game will result in a IsBadReadPtr exception being thrown (most likely an anti-debug check that has yet to be investigated) so use the above python scripts at your descretion.
 
 
-####Hidden data and files
+#### Hidden data and files
 pbcl.dll contains PnkBstrA.exe, PnkBstrB.exe and PnkBstrK.sys inside of the dll's .data section as an encoded and zlib compressed character array. By knowing the location of the encoded data it is possible to decode and extract PnkBstrA.exe or PnkBstrB.exe. These files are encoded using a key of "2304" (the version of punkbuster and the following algorithm):
 ```c
 char *key = "2304";
@@ -298,17 +298,17 @@ PnkBstrK:<br>
 
 Code for decoding and extracting these files can be found [[INSERT CODE]]. 
 
-#####PB Hooks
+##### PB Hooks
 Many functions throughout pbcl.dll contain calls to numerous 'memcpy' functions which appear to be used to copy the first N bytes of various functions. Most only copy the first 8-9 bytes of a function. Almost all of these functions have a jump statement into some bit of invalid code. It is not assumed these jumps will ever be taken but are for fooling static analysis tools. Please note this is the current hypothesis and by no means 100% certain.
 
 Example function memcpy:
 ![pb_memcpy_hook](images/pb_hook.png)
 
 
-######Hard drive IDs and Adapter Information
+###### Hard drive IDs and Adapter Information
 It should be noted that the functions to extract hard drive device IDs and Ethernet adapter addresses also exist in in pbcl.dll at base+0x37D6D and base+0x43338 respectively.
 
-######Miscellaneous anti-cheating functions
+###### Miscellaneous anti-cheating functions
 Note these function names were given human readable names:
 
 | Human readable name  | Address | Description  | 
