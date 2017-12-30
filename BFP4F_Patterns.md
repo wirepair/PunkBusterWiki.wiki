@@ -1,9 +1,9 @@
-#BFP4F PunkBuster Patterns
+# BFP4F PunkBuster Patterns
 TODO: VALIDATE THESE CLAIMS. These patterns are presumably downloaded during the loading of punkbuster in the game. After which it appears they are stored in an encrypted file pbns.dat. Patterns are transmitted to the PnkBstrB process via the 'qc' command's 5th parameter along with their size as the 6th parameter. PnkBstrB uses a call to ReadProcessMemory to access this data given the 5th parameters address value.
 
 
 
-##Pattern Format
+## Pattern Format
 All patterns are formatted in roughly the same manner. First character denotes the pattern type w or W for XXX y or Y for XXX. The second value constitutes some internal code. The third value is the offset in which the pattern will be found at. Fourth is the length, and anything after is the bytecodes that make up the pattern.<br>
 * W or w - Straight byte match, does not contain any wildcard characters. 
 * Y or y - Contains wildcards denoted by *, as well as additional 
@@ -40,7 +40,7 @@ The first four bytes of the pattern are xor'd together to create an index to an 
 
 
 
-###BFP4F Patterns as of 6/22/2013
+### BFP4F Patterns as of 6/22/2013
 ```
 <p>
 
