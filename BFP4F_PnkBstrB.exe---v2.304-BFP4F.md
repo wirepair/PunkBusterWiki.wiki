@@ -366,10 +366,10 @@ The below table represents all minor commands, these are all encrypted and are a
 | u        | Unload PnkBstrB.exe (stops/uninstalls the service)| Client |  Input: u |
 | l        | Load the pnkbstrk.sys driver and install it as a service | Client | Input: l&lt;pid_base10&gt;C:\%USER%\%APPDATA%\Local\PunkBuster\BFP4F\pb\PnkBstrK.sys |
 
-####1 command
+#### 1 command
 This command takes an address with in the game pid and causes the PnkBstrB service to read a DWORD value from it using ReadProcessMemory. 
  
-####q sub-commands
+#### q sub-commands
 | 'q' Sub-Commands | Description  | Sender | Example Command/Response  |
 | :------- |:-------------| :-----| :--------------------------------------------|
 | c | Sends game pid, address of suspected hack sigs in the game process, MT init values and more. | Client | Input: qc&lt;XX&gt; &lt;game pid_base16&gt; 599605bc 1f1340e7 45b06266 3e570e22 226f3db1 227a9658 6780 |
@@ -377,7 +377,7 @@ This command takes an address with in the game pid and causes the PnkBstrB servi
 | qP | Unknown (possibly) client server heartbeat or validation. See the qqP command section for details. | Client | Input: qqP 0a55613b0d...<br>Output: q&lt;xor encrypted response&gt;&lt;4 bytes&gt; |
 | qM | This command appears to create custom hashes of arbitrary modules or ranges of memory with in a module. | Client | Input: qM \FakeBFP4F.exe 1000 0<br>Output: lPLFakeBFP4F.exe 1000 0 &#x7c;813B76C85A3AC9DD17ADBD6DBF64F6A6 |
 
-#####qc
+##### qc
 One of the most important commands that the client sends to the PnkBstrB service. It contains a number of parameters that are used by the service directly, as well as indirectly for other commands. Of most interest is the second to last parameter which contains the address of patterns. 
 
 The pid value sent as a parameter is also used in the Windows ServiceStatus loop, once set, it constantly polls the process by calling OpenProcess(..., game_pid) and verifying it is alive, then immediately calls CloseHandle once complete. If the process is closed, a variable containing the run state is set to signify the game is no longer running and that the service should unload itself.
@@ -401,14 +401,14 @@ qc45 c6c 599605bc 1f1340e7 45b06266 3e570e22 226f3db1 227a9658 6a80
 * 227a9658 = &lt;p&gt; ... &lt;/p&gt; signatures. This value is used in a ReadProcessMemory request as the base address parameter for copying the signatures to PnkBstrB.
 * 6a80 = Size of memory to read for ReadProcessMemory request.
 
-#####qh
+##### qh
 The qh command is used for extracting the hard drive device ids and network interface mac addresses. Depending on the type of drive, various identifiers will be pre-pended to the hash values.
 * t - ???
 * s - ???
 * a - Seems to occur when it is not possible to get the ID. Reproducible by running PnkBstrB.exe in VMWare. Interestingly, it will return an empty hash of: hsa000000000000000000000000000000 and ta000000000000000000000000000000
 
 For the psuedocode of this command please see the [Hardware Hashing Routine Page.](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_HardwareHashRoutine)
-#####qqP
+##### qqP
 At this time the purpose of this command is unknown. It is hypothesized that it is used as some sort of heartbeat or client side validation that the server is legitimate. The value used in this command is a number of varying hex strings. 
 <br>
 qqP values seen during analysis:
@@ -488,7 +488,7 @@ un-xor response with known keybytes...
 q P   1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
 ```
 
-#####qqM command
+##### qqM command
 This command creates hashes of arbitrary modules or ranges of memory with in a module. The response data is encrypted in the same manner as the qqP command. <br>
 Example request: 
 qqM * 1000 0 :<br>
@@ -527,12 +527,12 @@ Response: lPLFakeBFP4F.exe 1000 0 |813B76C85A3AC9DD17ADBD6DBF64F6A6
 ```
 
 
-####p sub-commands
+#### p sub-commands
 | 'p' Sub-Commands | Description  | Sender | Example Command/Response  |
 | :------- |:-------------| :-----| :--------------------------------------------|
 | p | Adds a pattern to the pattern list already loaded. Also responds with any pattern matches (if a match occured, otherwise it does not respond) encrypted using Mersenne Twister with custom initialization value sent in qc command. | Client | Input: p&lt;p&gt; w 59002 1000 16 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41&lt;p&gt;<br>Output: i(MT encrypted)<pattern code if matched>-unknown identifier |
 
-#####p command
+##### p command
 This command can be either sent with a pattern or just the p character string. If a pattern has been found it will respond with the pattern code along with an address near the pattern. It is unknown why it does not respond with the direct address the pattern was matched at.
 
 The function at .text:00406A73 encrypts the matched pattern response using a modified Mersenne Twister algorithm to xor each byte of the response buffer (which can be found in the eax register).
@@ -545,7 +545,7 @@ send: p\0
 recv: 80555 -3D74D6\0
 ```
 
-####s sub-commands
+#### s sub-commands
 Note that all s sub-commands that contain a '?' utilize yet another cipher. Any data after the ? is to be encrypted with the 'sub-crypt' cipher detailed above.
 
 | 's' Sub-Commands | Description  | Sender | Example Command/Response  |
@@ -564,10 +564,10 @@ Note that all s sub-commands that contain a '?' utilize yet another cipher. Any 
 | ?s | Unknown command that appears to return data that is in the recvbuf | Client | |
 | ?d | Appears to clear the data that is in the recvbuf. | Client | |
 
-#####sc command
+##### sc command
 This command is used to extract another key value from PnkBstrB. This key is used for encoding/decoding requests and responses for the s command (and possibly others). See Sub-Crypt Routine (in C#) for more details.
 
-#####s?v command
+##### s?v command
 This command is used to gather information about the current running PnkBstrB service and various properties and values. Example response:<br>
 v 1590 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0
 * v - the start of the response data
@@ -582,7 +582,7 @@ v 1590 6 2 2 BFP4F 2304 gamepid=0x0 0 0 0
 * 0 - Value of dword_428D00 TODO: Figure out what this value is
 * 0 - Value of dword_428D04 TODO: Figure out what this value is
 
-#####s?p command
+##### s?p command
 The s?p command is used for gaining the entire system's list of current running PIDs. The first command is used to get the number of processes. Subsequent requests will force PnkBstrB to return various information about the process, such as the executable name, size of the image and the pid.
 
 Request 1:<br>
@@ -597,7 +597,7 @@ If for some reason it can not get module information the result of a GetLastErro
 Output: p 10. pid=0x378 12b 299<br>
 LastErrorValue: (Win32) 0x12b (299) - Only part of a ReadProcessMemory or WriteProcessMemory request was completed.
 
-#####s?m command
+##### s?m command
 The s?m command is used by PunkBuster to enumerate all of the loaded modules in the provided pid. If the first request does not contain a pid, it uses the value of the game pid that came from the qc command or the load command. Subsequent requests will return the module number, base address, size of the module and the module path.
 <br>
 **Request 1:**<br>
@@ -610,7 +610,7 @@ Input: s?m<br>
 Output: m 0. base=0x800000 size=0x1b000 c:\tools\FakeBFP4F.exe <br>
 <br>
 
-#####s?b command
+##### s?b command
 The s?b command with no parameters returns a list of all memory pages mapped by the provided pid, or the game pid that was sent during the qc or load commands. Each page is returned with various information. The address the page starts at, if it spans page boundaries (will show up enclosed in paranthesis), the page size, and the access permissions of the page.
 <br>**Example responses:**<br>
 ```
@@ -671,7 +671,7 @@ e3b_9.0.21022.8_none_96748342450f6aa2\MSVCR90D.dll]
 ```
 The above demonstrates PnkBstrB will scan all memory pages, returning the memory page that had the bytes, along with the exact address that the match was found at. You'll also notice that it returns the first two bytes of the page encapsulated in brackets. A ^ &lt;address&gt; denotes the exact address the bytes searched were found at. A period denotes that all results have been returned. Note it appears the 'search' functionality only works against the game pid.
 
-#####s?B command
+##### s?B command
 This command is similar to the sb command but allows you to only return information for modules that match a path.
 ```
 Input: s?B C:\GitHub\
@@ -695,10 +695,10 @@ Output: b
 .
 ```
 
-#####s?e command
+##### s?e command
 Appears to be the same as s?b command.
 
-#####s?f command
+##### s?f command
 This command has two methods of operations. Both versions of the command require that the pid passed as variable not be the game pid or the PnkBstrB.exe service pid. It takes the second parameter and multiplies it by 1024 to create an address that is used as the base address to a call to ReadProcessMemory. For example if you wish to read 1024 bytes at the base address of 0x0040000 you would pass: s?f&lt;pid&gt; 4096. 
 
 The second method of operation allows to read multiple times from the processes main modules base address (which is acquired by a call to GetModuleInformation) incrementing by 1024 bytes each call. For this you need to pass: s?f&lt;pid&gt; :&lt;number of times to read&gt; 0x0. Note you MUST pass 0x[something] for the command to work, it is unclear if this value serves any purpose. 
@@ -723,7 +723,7 @@ recv:
 ...
 ```
 
-#####s?a command
+##### s?a command
 Once patterns have been loaded, this command can be used to iterate over all of the loaded patterns. This command takes no arguments and returns a buffer of the pattern data.<br>
 after the first newline character, the current pattern out of the total (current/total) count is sent, along with a custom value generated per hash in the obfuscated code / unknown value. The rest of the data is the pattern data. For more information on pattern data, see the [Patterns](https://github.com/wirepair/PunkBusterWiki/wiki/BFP4F_Patterns) wiki page for more details. Repeatedly calling this command will return additional patterns until all patterns have been sent.
 
