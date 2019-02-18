@@ -3,6 +3,8 @@ This is the primary dll that is loaded by the BFP4F game. It only exports two fu
 
 Like PnkBstrB, this dll takes a number of steps to make analysis harder. However, the methods used are similar or the same as PnkBstrB. 
 
+Note: lc002110.htm (lc002110.so) is built using symbols and without function obfuscation.
+
 #### Game Communications
 pbcl.dll is the primary channel in which the game communicates with the PunkBuster services. It does this by calling pbcl.dll's two exported functions, ca and cb. The following typedef's describe the arguments to these functions:
 ```c
