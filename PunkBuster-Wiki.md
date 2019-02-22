@@ -17,6 +17,6 @@ The initial PunkBuster installation is done by each individual game. PunkBuster 
 * pbsv.dll - PunkBuster Server/Service component.
 
 ## Data Files
-* pbns_c.dat - ???
+* pbns_c.dat - Hardcoded hostname lookups
 * pbclgame.cfg - ???
-* html\wc002304.htm - List of cheat files, separated by &lt;p&gt; HTML elements, where 2304 is the version.
+* html\wc002304.htm - Downloaded DLLs, where 2304 is the version.
